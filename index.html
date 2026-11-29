@@ -625,6 +625,7 @@ body.desk #desk.wide{max-width:1720px;padding:20px 72px 36px}
 .cash .kv{margin-top:16px}.cash .kv small{display:block;font-size:12px;color:#9B9993;margin-bottom:2px}.cash .kv b{font-size:22px;font-weight:600;font-variant-numeric:tabular-nums}
 .cash .kv .tr{height:10px;background:#EFEDE8;border-radius:5px;margin-top:6px;overflow:hidden}.cash .kv .tr i{display:block;height:100%;border-radius:5px}
 .cash .c .diff{margin-top:auto;padding-top:12px;border-top:1px solid #ECEAE5;font-size:13px}
+.cash .kv small.cl{cursor:pointer}.cash .kv small.cl:hover{color:#262624}
 .bigc .cnote{font-size:12px;color:#9B9993;margin-top:-4px}.cash .c h4{margin:0 0 8px;font-size:13px;display:flex;justify-content:space-between;align-items:baseline}.cash .c h4 em{font-style:normal;font-size:11px;color:#9B9993;font-weight:400}
 .cash .row{display:flex;align-items:center;gap:8px;margin:5px 0;font-size:12px}.cash .row span{width:30px;color:#6b6a66}.cash .row .tr{flex:1;height:8px;background:#EFEDE8;border-radius:4px;overflow:hidden}.cash .row .tr i{display:block;height:100%;border-radius:4px}.cash .row b{min-width:78px;text-align:left;font-variant-numeric:tabular-nums;font-weight:500}
 .cash .diff{font-size:11.5px;margin-top:6px}.cash .diff.up{color:#45443F}.cash .diff.dn{color:#B8B8B4}
@@ -1893,9 +1894,10 @@ var CS=(()=>{
   const CASH_FROM=202610;  // 從 10 月開始算（9 月還在休息）
   let CASH_ALL=false;
   function cashPage(){if(!D)return '<div class="cpanel emp">讀取中…</div>';return cashH()}
-  function cashH(){const t=today0(),kNow=ym(t),R=rules(),made={},inn={},est={};
-    ROWS.forEach(r=>{if(!/^完成/.test(r.st))return;const dd=r.done||r.due||r.intake;if(dd){const k=ym(dd);made[k]=(made[k]||0)+r.amt}  // 舊案子沒填完成日：用交期、再沒有用接案月份
-      if(r.st!=='完成')return;let d=r.paid,e=false;if(!d){const b=grpKey(r)?payBase(r):(r.done||r.due||r.intake);d=b?payDateOf(b,R[r.src]):null;e=true}if(!d||d>t)return;const k=ym(d);inn[k]=(inn[k]||0)+r.amt;if(e)est[k]=1});
+  let CASHL={};  // 每個月是哪幾件（點「做完 ›」「入帳 ›」看）
+  function cashH(){const t=today0(),kNow=ym(t),R=rules(),made={},inn={},est={};CASHL={};const push=(k,w,r,d,e)=>{(CASHL[k+w]=CASHL[k+w]||[]).push({r,d,e})};
+    ROWS.forEach(r=>{if(!/^完成/.test(r.st))return;const dd=r.done||r.due||r.intake;if(dd){const k=ym(dd);made[k]=(made[k]||0)+r.amt;push(k,'m',r,dd,!r.done)}  // 舊案子沒填完成日：用交期、再沒有用接案月份
+      if(r.st!=='完成')return;let d=r.paid,e=false;if(!d){const b=grpKey(r)?payBase(r):(r.done||r.due||r.intake);d=b?payDateOf(b,R[r.src]):null;e=true}if(!d||d>t)return;const k=ym(d);inn[k]=(inn[k]||0)+r.amt;if(e)est[k]=1;push(k,'i',r,d,e)});
     const ms=[];for(let k=CASH_FROM;k<=kNow;k=k%100===12?k+89:k+1)ms.push(k);if(!ms.length)return '';
     const full=ms.filter(k=>k<kNow),base=full.length?full:ms,n=base.length,avgIn=Math.round(base.reduce((a,k)=>a+(inn[k]||0),0)/n),avgMade=Math.round(base.reduce((a,k)=>a+(made[k]||0),0)/n);
     const mx=Math.max(1,...ms.flatMap(k=>[made[k]||0,inn[k]||0])),mn=k=>(k%100)+' 月',rng=`${mn(base[0])}${n>1?'–'+mn(base[n-1]):''}`;
@@ -1903,7 +1905,7 @@ var CS=(()=>{
     // 上面：跟結算頁一樣的大卡（標題列＋三等分數字）；下面：每月一張方卡（A 款：兩個大數字＋粗橫條）
     const stat=`<div class="cpanel bigc"><div><b>平均</b><span class="mu">　${rng}</span></div><div class="nums"><div><small>估算平均月薪</small><b>${fmt(avgIn)}</b></div><div><small>平均月做完</small><b>${fmt(avgMade)}</b></div><div></div></div>${n<6?`<div class="cnote">只有 ${n} 個月的資料，僅供參考；做滿 6 個月後會比較準。</div>`:''}</div>`;
     const card=k=>{const a=made[k]||0,b=inn[k]||0,d=b-a;return `<div class="c"><div class="mh"><b>${mn(k)}</b><em>${k===kNow?'進行中':est[k]?'入帳含推算':''}</em></div>
-      <div class="kv"><small>做完</small><b>${fmt(a)}</b>${bar(a,'#C9C7C0')}</div><div class="kv"><small>入帳</small><b>${fmt(b)}</b>${bar(b,'#8FAF7E')}</div><div class="diff ${d>=0?'up':'dn'}">入帳比做完${d>=0?'多':'少'} ${fmt(Math.abs(d))}</div></div>`};
+      <div class="kv"><small class="cl" data-cashl="${k}m">做完 ›</small><b>${fmt(a)}</b>${bar(a,'#C9C7C0')}</div><div class="kv"><small class="cl" data-cashl="${k}i">入帳 ›</small><b>${fmt(b)}</b>${bar(b,'#8FAF7E')}</div><div class="diff ${d>=0?'up':'dn'}">入帳比做完${d>=0?'多':'少'} ${fmt(Math.abs(d))}</div></div>`};
     return stat+`<div class="cpanel cash"><div class="cmc">${(CASH_ALL?ms:ms.slice(-3)).map(card).join('')}</div>${ms.length>3?`<div class="cmore" data-cashall>${CASH_ALL?'收起來':`展開全部（${ms.length} 個月）`}</div>`:''}</div>`}
   // ---------- 花費 ----------
   function subs(){const g={};(D&&D.fx||[]).forEach(r=>{(g[r.p]=g[r.p]||[]).push(r)});return Object.keys(g).map(p=>{const l=g[p].slice().sort((a,b)=>String(a.d)<String(b.d)?-1:1),last=l[l.length-1],off=l.some(x=>/停用/.test(x.memo));
@@ -2120,6 +2122,9 @@ var CS=(()=>{
     root.querySelectorAll('[data-editcli]').forEach(e=>e.onclick=()=>cliForm(clients().find(x=>x.key===CLI)));
     const sm=root.querySelector('#csSm');if(sm)sm.onchange=()=>{SM=sm.value;rerender()};root.querySelectorAll('[data-sp]').forEach(e=>e.onclick=()=>{SP=e.dataset.sp;rerender()});const sy=root.querySelector('#csSy');if(sy)sy.onchange=()=>{SY=+sy.value;rerender()};
     root.querySelectorAll('[data-cp]').forEach(e=>e.onclick=()=>copyBox(stmtText(CLI)));
+    root.querySelectorAll('[data-cashl]').forEach(e=>e.onclick=()=>{const key=e.dataset.cashl,w=key.slice(-1),l=(CASHL[key]||[]).slice().sort((a,b)=>a.d-b.d),k=+key.slice(0,-1);
+      const m=pop(e,`<div style="padding:6px 10px 4px;font-size:12px;color:#9B9993">${k%100} 月${w==='i'?'入帳':'做完'} ${l.length} 件・${fmt(l.reduce((a,b)=>a+b.r.amt,0))}${w==='i'?'<br>灰字「推算」＝沒填收款日、照付款規則猜的；點一件可以改收款日':''}</div>`+(l.map(x=>`<div class="it" data-ocase="${x.r.id}"><span class="mu" style="width:64px;flex-shrink:0;font-size:12px">${md(x.d)}${x.e?(w==='i'?' 推算':' 交期'):''}</span><span style="flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:300px">${esc(x.r.client)}｜${esc(x.r.title)}</span><em>${fmt(x.r.amt)}</em></div>`).join('')||'<div class="it mu">沒有</div>'));m.style.minWidth='460px';m.style.maxHeight='420px';m.style.overflowY='auto';
+      m.querySelectorAll('[data-ocase]').forEach(x=>x.onclick=()=>{m.remove();OPEN=x.dataset.ocase;drawer()})});
     root.querySelectorAll('[data-cashall]').forEach(e=>e.onclick=()=>{CASH_ALL=!CASH_ALL;rerender()});
     root.querySelectorAll('[data-cpimg]').forEach(e=>e.onclick=()=>copyStmtImg(CLI));
     root.querySelectorAll('[data-fx]').forEach(e=>e.onclick=ev=>{if(ev.target.closest('[data-fxamt],.fxact'))return;FOPEN[e.dataset.fx]=!FOPEN[e.dataset.fx];rerender()});
@@ -2226,7 +2231,7 @@ window.addEventListener('resize',render);
 setDesk();syncNow();go(cur);bdAuto();
 autoReceipt();
 // 自動更新：回到 App 時檢查網站上有沒有新版，有就重新載入
-const VER=/*VER*/'20261129115054';
+const VER=/*VER*/'20261129115527';
 async function checkVer(){if(VER==='dev')return;try{const t=await (await fetch('./?v='+Date.now(),{cache:'no-store'})).text();const m=t.match(/\/\*VER\*\/'(\w+)'/);let cq=0;try{cq=JSON.parse(localStorage.getItem('caseq')||'[]').length}catch(e){}
   if(m&&m[1]!==VER&&!edit&&!touchedSinceVisible&&!pending&&!qN()&&!cq){let n=0;try{n=+sessionStorage.getItem('upd-'+m[1])||0;sessionStorage.setItem('upd-'+m[1],n+1)}catch(e){}if(n<2)location.replace(location.pathname+'?v='+m[1]+(WINP?'&page='+WINP:'')+location.hash)}}catch(e){}}
 checkVer();
