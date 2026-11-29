@@ -1891,7 +1891,7 @@ var CS=(()=>{
     const full=ms.filter(k=>k<kNow),base=full.length?full:ms,n=base.length,avgIn=Math.round(base.reduce((a,k)=>a+(inn[k]||0),0)/n),avgMade=Math.round(base.reduce((a,k)=>a+(made[k]||0),0)/n);
     const mx=Math.max(1,...ms.flatMap(k=>[made[k]||0,inn[k]||0])),mn=k=>(k%100)+' 月',rng=`${mn(base[0])}${n>1?'–'+mn(base[n-1]):''}`;
     const bar=(v,c)=>`<div class="tr"><i style="width:${v/mx*100}%;background:${c}"></i></div>`;
-    return `<div class="cpanel cash"><div class="cstat"><div><small>平均月入帳（${rng}）</small><b>${fmt(avgIn)}</b></div><div><small>平均月做完</small><b>${fmt(avgMade)}</b></div><div><small>估算平均月薪</small><b>${fmt(avgIn)}</b></div></div>
+    return `<div class="cpanel cash"><div class="cstat"><div><small>估算平均月薪（${rng}）</small><b>${fmt(avgIn)}</b></div><div><small>平均月做完</small><b>${fmt(avgMade)}</b></div></div>
       ${n<6?`<div class="cnote">只有 ${n} 個月的資料，僅供參考；做滿 6 個月後會比較準。</div>`:''}
       <div class="cmc">${ms.slice().reverse().map(k=>{const a=made[k]||0,b=inn[k]||0,d=b-a;return `<div class="c"><h4>${mn(k)}${k===kNow?'<em>進行中</em>':est[k]?'<em>入帳含推算</em>':''}</h4><div class="row"><span>做完</span>${bar(a,'#C9C7C0')}<b>${fmt(a)}</b></div><div class="row"><span>入帳</span>${bar(b,'#8FAF7E')}<b>${fmt(b)}</b></div><div class="diff ${d>=0?'up':'dn'}">入帳比做完${d>=0?'多':'少'} ${fmt(Math.abs(d))}</div></div>`}).join('')}</div></div>`}
   // ---------- 花費 ----------
@@ -2214,7 +2214,7 @@ window.addEventListener('resize',render);
 setDesk();syncNow();go(cur);bdAuto();
 autoReceipt();
 // 自動更新：回到 App 時檢查網站上有沒有新版，有就重新載入
-const VER=/*VER*/'20261129113621';
+const VER=/*VER*/'20261129113947';
 async function checkVer(){if(VER==='dev')return;try{const t=await (await fetch('./?v='+Date.now(),{cache:'no-store'})).text();const m=t.match(/\/\*VER\*\/'(\w+)'/);let cq=0;try{cq=JSON.parse(localStorage.getItem('caseq')||'[]').length}catch(e){}
   if(m&&m[1]!==VER&&!edit&&!touchedSinceVisible&&!pending&&!qN()&&!cq){let n=0;try{n=+sessionStorage.getItem('upd-'+m[1])||0;sessionStorage.setItem('upd-'+m[1],n+1)}catch(e){}if(n<2)location.replace(location.pathname+'?v='+m[1]+(WINP?'&page='+WINP:'')+location.hash)}}catch(e){}}
 checkVer();
