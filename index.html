@@ -1890,7 +1890,7 @@ var CS=(()=>{
       <tr class="tot"><td>全年</td><td>${fmt(yd)}</td><td style="color:#3F6E43">${fmt(yg)}</td><td style="color:#8A5A12">${fmt(yo)}</td><td>${yn}</td><td class="mu" style="font-weight:400;font-size:12px"><i class="lg" style="background:#9FB89A"></i>已收　<i class="lg" style="background:#E8C98F"></i>還沒收　<i class="lg" style="background:#F2F1EE"></i>已排還沒做完</td></tr></tbody></table></div></div>`;
     return top+oweH+tbl}
   // 做完 vs 入帳（C 款：每月小卡，從 2026/9 開始算）。做完＝完成日；入帳＝收款日，沒填收款日的照付款規則推算
-  const CASH_FROM=202609;
+  const CASH_FROM=202610;  // 從 10 月開始算（9 月還在休息）
   let CASH_ALL=false;
   function cashPage(){if(!D)return '<div class="cpanel emp">讀取中…</div>';return cashH()}
   function cashH(){const t=today0(),kNow=ym(t),R=rules(),made={},inn={},est={};
@@ -2226,7 +2226,7 @@ window.addEventListener('resize',render);
 setDesk();syncNow();go(cur);bdAuto();
 autoReceipt();
 // 自動更新：回到 App 時檢查網站上有沒有新版，有就重新載入
-const VER=/*VER*/'20261129114920';
+const VER=/*VER*/'20261129115054';
 async function checkVer(){if(VER==='dev')return;try{const t=await (await fetch('./?v='+Date.now(),{cache:'no-store'})).text();const m=t.match(/\/\*VER\*\/'(\w+)'/);let cq=0;try{cq=JSON.parse(localStorage.getItem('caseq')||'[]').length}catch(e){}
   if(m&&m[1]!==VER&&!edit&&!touchedSinceVisible&&!pending&&!qN()&&!cq){let n=0;try{n=+sessionStorage.getItem('upd-'+m[1])||0;sessionStorage.setItem('upd-'+m[1],n+1)}catch(e){}if(n<2)location.replace(location.pathname+'?v='+m[1]+(WINP?'&page='+WINP:'')+location.hash)}}catch(e){}}
 checkVer();
