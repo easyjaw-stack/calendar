@@ -617,7 +617,9 @@ body.desk #desk.wide{max-width:1720px;padding:20px 72px 36px}
 .k.hid,.dp.hid{display:none}
 .cash .cstat{display:flex;gap:32px;margin:4px 4px 6px}.cash .cstat small{display:block;color:#9B9993;font-size:12px;margin-bottom:2px}.cash .cstat b{font-size:20px;font-weight:600;font-variant-numeric:tabular-nums}
 .cash .cnote{font-size:12px;color:#9B9993;margin:2px 4px 10px}
-.cash .cmc{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:10px;margin-top:8px}
+.cash .cmc{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:12px}
+.cash .cmore{text-align:center;font-size:12.5px;color:#6b6a66;padding:10px 0 2px;cursor:pointer}.cash .cmore:hover{color:#262624}
+.cash{padding:18px 20px}
 .cash .c{background:#FAFAF8;border-radius:12px;padding:12px 14px}.cash .c h4{margin:0 0 8px;font-size:13px;display:flex;justify-content:space-between;align-items:baseline}.cash .c h4 em{font-style:normal;font-size:11px;color:#9B9993;font-weight:400}
 .cash .row{display:flex;align-items:center;gap:8px;margin:5px 0;font-size:12px}.cash .row span{width:30px;color:#6b6a66}.cash .row .tr{flex:1;height:8px;background:#EFEDE8;border-radius:4px;overflow:hidden}.cash .row .tr i{display:block;height:100%;border-radius:4px}.cash .row b{min-width:78px;text-align:left;font-variant-numeric:tabular-nums;font-weight:500}
 .cash .diff{font-size:11.5px;margin-top:6px}.cash .diff.up{color:#45443F}.cash .diff.dn{color:#B8B8B4}
@@ -1384,7 +1386,7 @@ let PSEL=new Set(),PSD=null;
 function deskSide(){PSEL.forEach(id=>{if(!PEND.some(p=>p.id===id))PSEL.delete(id)});return `<div class="dk-side" id="dkSide"><h4>待排${PEND.length?`<b>${PEND.length}</b>`:''}${PSEL.size?`<span class="psel-n">已選 ${PSEL.size} 張<span data-pclr>取消</span></span>`:PEND.length>1?'<span class="psel-n hint">按住 Shift 點／拖＝多選</span>':''}</h4>${PEND.length?PEND.map((p,i)=>`<div class="dp ${PSEL.has(p.id)?'psel':''} ${DDRAG&&DDRAG.type==='pend'&&(DDRAG.p===p||(DDRAG.many&&DDRAG.many.includes(p)))?'hid':''}" draggable="false" data-p="${i}"><small>${esc(p.client)}${p.status?'・'+esc(p.status):''}</small>${esc(p.title)}${p.due?`<small class="${dueSoon(p.due)?'soon':''}">交期 ${esc(p.due)}</small>`:''}</div>`).join(''):(DFX.pclr&&Date.now()-DFX.pclr<2200?`<div class="pclr" style="--t:-${Date.now()-DFX.pclr}ms"><svg width="54" height="54" viewBox="0 0 40 40"><circle cx="20" cy="20" r="17" fill="none" stroke="#C5AECF" stroke-width="2.4" stroke-dasharray="107" class="cc"/><path d="M12 20.5l5.5 5.5L28 15" fill="none" stroke="#C5AECF" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="26" class="ck"/></svg></div>`:'')+'<div class="emp">✓ 全部排好了</div>'}<div class="tip">拖進日期就排好；把月曆上的案子拖回這裡＝放回待排。<br>滑鼠指著卡片（或點一下選取）按空白鍵＝完成劃線（再按一次取消）；按 Delete＝刪除、⌘Z 復原。<br>快速點兩下＝直接改文字、右鍵或 Enter＝完整編輯。<br>⌘C 複製卡片 → 滑鼠移到別天按 ⌘V 貼上。<br>↑↓ 選卡片、空白鍵完成、Enter 編輯、Shift+←→ 移到前／後一天。<br>N 新增、F 找空檔、← → 換頁、T 回今天、Esc 取消選取。</div></div>`}
 let COMPOSING=false;document.addEventListener('compositionstart',()=>{COMPOSING=true},true);document.addEventListener('compositionend',()=>{COMPOSING=false},true);
 function renderDesk(){if(!DESK)return;if(COMPOSING&&!renderDesk._cz){renderDesk._cz=setTimeout(()=>{renderDesk._cz=null;renderDesk()},400);return}if(COMPOSING)return;const el=$('#desk'),pv=$('#dkInp')?$('#dkInp').value:null;PEND.sort((a,b)=>dueKey(a.due)-dueKey(b.due));
-  const tabs=`<div class="pgbar"><div class="pg">${WINP?`<span class="on">${PGN[PAGE]||''}</span>`:[['cal','月曆'],['case','案件'],['cli','客戶'],['set','結算'],['fx','花費']].map(x=>`<span data-pg="${x[0]}" class="${PAGE===x[0]?'on':''}">${x[1]}</span>`).join('')}</div><div class="pwin">${WINP?'<button class="pgw" id="pgMerge" title="關掉這個視窗，回到主視窗"><i class="ti ti-arrows-minimize"></i>合併回主視窗</button>':'<button class="pgw" id="pgPop" title="把一頁拉成獨立視窗，可以跟主視窗並排擺"><i class="ti ti-external-link"></i>開新視窗</button>'}</div>${PAGE!=='cal'&&PAGE!=='split'?CS.tools():''}</div>`;
+  const tabs=`<div class="pgbar"><div class="pg">${WINP?`<span class="on">${PGN[PAGE]||''}</span>`:[['cal','月曆'],['case','案件'],['cli','客戶'],['set','結算'],['cash','現金流'],['fx','花費']].map(x=>`<span data-pg="${x[0]}" class="${PAGE===x[0]?'on':''}">${x[1]}</span>`).join('')}</div><div class="pwin">${WINP?'<button class="pgw" id="pgMerge" title="關掉這個視窗，回到主視窗"><i class="ti ti-arrows-minimize"></i>合併回主視窗</button>':'<button class="pgw" id="pgPop" title="把一頁拉成獨立視窗，可以跟主視窗並排擺"><i class="ti ti-external-link"></i>開新視窗</button>'}</div>${PAGE!=='cal'&&PAGE!=='split'?CS.tools():''}</div>`;
   el.classList.toggle('wide',PAGE!=='cal');
   if(PAGE!=='cal'&&PAGE!=='split'){const sy=scrollY;el.innerHTML=tabs+`<div class="cspage">${CS.page(PAGE)}</div>`;bindPg(el);CS.bind(el);if(!CS.has())CS.load();scrollTo(0,sy);return}
   el.innerHTML=tabs+`<div class="dk-top"><div class="nav"><button id="dkPv" title="上一頁"><i class="ti ti-chevron-left"></i></button><button id="dkNx" title="下一頁"><i class="ti ti-chevron-right"></i></button></div><h1>${deskTitle()}</h1>${DV==='day'&&menOf(DREF)?(p=>`<span class="tag pdt ${p.k==='p'?'pr':''}">${DROPI(p.k,'')}${p.k==='a'?`經期第 ${p.n} 天`:'預測經期'}</span>`)(menOf(DREF)):''}<button class="dk-btn" id="dkTd">今天</button><div class="dk-seg">${[['month','月'],['week','週'],['day','天']].map(v=>`<button data-v="${v[0]}" class="${DV===v[0]?'on':''}">${v[1]}</button>`).join('')}</div>${DV!=='day'?`<button class="dk-btn ${DFIND?'fon':''}" id="dkFind" title="標出可以排剪片的日子（F）">${DFIND?'✓ 找空檔中':'找空檔'}</button>${DFIND?`<span class="dk-fl">可排剪片 ${deskDays().filter(o=>(DV!=='month'||o.m===DREF.m)&&freeDay(o)).length} 天</span>`:''}`:''}<span class="dk-sp"></span><button class="dk-btn ${sideOn()?'on':''}" id="dkPd" title="打開／收起待排">待排${PEND.length?' '+PEND.length:''}</button><span class="sync" id="dkSync">${pending?'儲存中…':''}</span><button class="dk-ic" id="dkRf" title="重新同步"><i class="ti ti-refresh"></i></button><button class="dk-ic" id="dkSr" title="搜尋"><i class="ti ti-search"></i></button><button class="dk-ic" id="dkIn" title="收入"><i class="ti ti-coin"></i></button><button class="dk-add" id="dkAdd"><i class="ti ti-plus"></i>新增</button></div><div class="dk-body ${PAGE==='split'?'split':''}"><div class="dk-main ${DFIND&&DV!=='day'?'find':''}">${DV==='month'?deskMonth():DV==='week'?deskWeek():deskDay()}</div>${PAGE==='split'?CS.splitPanel():sideOn()?deskSide():''}</div>`;
@@ -1578,7 +1580,7 @@ var PAGE='cal';try{PAGE=localStorage.getItem('deskPage')||'cal'}catch(e){}
 // 分開視窗：網址帶 ?page=case 的是拉出來的小視窗，只顯示那一頁，不改主視窗記住的頁籤
 const WINP=new URLSearchParams(location.search).get('page');if(WINP)PAGE=WINP;if(PAGE==='split')PAGE='case';
 function savePage(p){if(WINP)return;try{localStorage.setItem('deskPage',p)}catch(e){}}
-const PGN={cal:'月曆',case:'案件',cli:'客戶',set:'結算',fx:'花費'};
+const PGN={cal:'月曆',case:'案件',cli:'客戶',set:'結算',cash:'現金流',fx:'花費'};
 function popOut(p){const w=window.open(location.pathname+'?page='+p,'calapp-'+p,'popup,width='+Math.max(760,Math.min(1280,screen.availWidth*0.55|0))+',height='+(screen.availHeight-60));if(!w){toast('瀏覽器擋住了新視窗，請允許這個網站開彈出視窗');return}
   if(PAGE===p){PAGE=p==='cal'?'case':'cal';savePage(PAGE);renderDesk()}}  // 主視窗換到另一頁，兩邊不會重複
 // 兩個視窗互相通知：一邊存好了，另一邊就重新讀，畫面跟著更新
@@ -1881,9 +1883,11 @@ var CS=(()=>{
     const tbl=`<div class="cpanel"><div class="sec" style="cursor:default">每月總結<span class="m">照結算期間（16 號～次月 15 號）算・資料一直保留</span><span class="sp"></span><select id="csSy">${(years.length?years:[SY]).map(y=>`<option ${y===SY?'selected':''}>${y}</option>`).join('')}</select></div>
       <div class="tw"><table><thead><tr><th style="width:80px">月份</th><th>已完成</th><th>已收到</th><th>還沒收到</th><th>件數</th><th style="width:34%"></th></tr></thead><tbody>${mr.map(x=>`<tr class="r ${x.k===K2?'sel':''}"><td>${x.m} 月</td><td>${x.d?fmt(x.d):'—'}</td><td style="color:#3F6E43">${x.g?fmt(x.g):'—'}</td><td style="color:${x.o?'#8A5A12':'#C9C7C0'}">${x.o?fmt(x.o):'—'}</td><td>${x.n||'—'}</td><td><div class="mb" style="width:${Math.round(x.plan/mx*100)}%"><i style="width:${x.plan?x.g/x.plan*100:0}%;background:#9FB89A"></i><i style="width:${x.plan?x.o/x.plan*100:0}%;background:#E8C98F"></i></div></td></tr>`).join('')}
       <tr class="tot"><td>全年</td><td>${fmt(yd)}</td><td style="color:#3F6E43">${fmt(yg)}</td><td style="color:#8A5A12">${fmt(yo)}</td><td>${yn}</td><td class="mu" style="font-weight:400;font-size:12px"><i class="lg" style="background:#9FB89A"></i>已收　<i class="lg" style="background:#E8C98F"></i>還沒收　<i class="lg" style="background:#F2F1EE"></i>已排還沒做完</td></tr></tbody></table></div></div>`;
-    return top+cashH()+oweH+tbl}
+    return top+oweH+tbl}
   // 做完 vs 入帳（C 款：每月小卡，從 2026/9 開始算）。做完＝完成日；入帳＝收款日，沒填收款日的照付款規則推算
   const CASH_FROM=202609;
+  let CASH_ALL=false;
+  function cashPage(){if(!D)return '<div class="cpanel emp">讀取中…</div>';return cashH()}
   function cashH(){const t=today0(),kNow=ym(t),R=rules(),made={},inn={},est={};
     ROWS.forEach(r=>{if(!/^完成/.test(r.st))return;const dd=r.done||r.due||r.intake;if(dd){const k=ym(dd);made[k]=(made[k]||0)+r.amt}  // 舊案子沒填完成日：用交期、再沒有用接案月份
       if(r.st!=='完成')return;let d=r.paid,e=false;if(!d){const b=grpKey(r)?payBase(r):(r.done||r.due||r.intake);d=b?payDateOf(b,R[r.src]):null;e=true}if(!d||d>t)return;const k=ym(d);inn[k]=(inn[k]||0)+r.amt;if(e)est[k]=1});
@@ -1893,7 +1897,7 @@ var CS=(()=>{
     const bar=(v,c)=>`<div class="tr"><i style="width:${v/mx*100}%;background:${c}"></i></div>`;
     return `<div class="cpanel cash"><div class="cstat"><div><small>估算平均月薪（${rng}）</small><b>${fmt(avgIn)}</b></div><div><small>平均月做完</small><b>${fmt(avgMade)}</b></div></div>
       ${n<6?`<div class="cnote">只有 ${n} 個月的資料，僅供參考；做滿 6 個月後會比較準。</div>`:''}
-      <div class="cmc">${ms.slice().reverse().map(k=>{const a=made[k]||0,b=inn[k]||0,d=b-a;return `<div class="c"><h4>${mn(k)}${k===kNow?'<em>進行中</em>':est[k]?'<em>入帳含推算</em>':''}</h4><div class="row"><span>做完</span>${bar(a,'#C9C7C0')}<b>${fmt(a)}</b></div><div class="row"><span>入帳</span>${bar(b,'#8FAF7E')}<b>${fmt(b)}</b></div><div class="diff ${d>=0?'up':'dn'}">入帳比做完${d>=0?'多':'少'} ${fmt(Math.abs(d))}</div></div>`}).join('')}</div></div>`}
+      <div class="cmc">${(CASH_ALL?ms:ms.slice(-3)).map(k=>{const a=made[k]||0,b=inn[k]||0,d=b-a;return `<div class="c"><h4>${mn(k)}${k===kNow?'<em>進行中</em>':est[k]?'<em>入帳含推算</em>':''}</h4><div class="row"><span>做完</span>${bar(a,'#C9C7C0')}<b>${fmt(a)}</b></div><div class="row"><span>入帳</span>${bar(b,'#8FAF7E')}<b>${fmt(b)}</b></div><div class="diff ${d>=0?'up':'dn'}">入帳比做完${d>=0?'多':'少'} ${fmt(Math.abs(d))}</div></div>`}).join('')}</div>${ms.length>3?`<div class="cmore" data-cashall>${CASH_ALL?'收起來':`展開全部（${ms.length} 個月）`}</div>`:''}</div>`}
   // ---------- 花費 ----------
   function subs(){const g={};(D&&D.fx||[]).forEach(r=>{(g[r.p]=g[r.p]||[]).push(r)});return Object.keys(g).map(p=>{const l=g[p].slice().sort((a,b)=>String(a.d)<String(b.d)?-1:1),last=l[l.length-1],off=l.some(x=>/停用/.test(x.memo));
     let nx=isoD(last.next);if(!nx){const d=isoD(last.d);if(d)nx=new Date(d.getFullYear(),d.getMonth()+1,d.getDate())}return {p,l,last,amt:last.amt,next:off?null:nx,off}}).sort((a,b)=>(a.off-b.off)||((a.next||9e15)-(b.next||9e15)))}
@@ -2088,7 +2092,7 @@ var CS=(()=>{
     <h5>編輯</h5><div class="kr">快速點兩下某一格<span>直接改那格</span></div><div class="kr">點進度膠囊<span>換進度</span></div><div class="kr">點連結<span>打開／新增連結</span></div><div class="kr">右鍵<span>打開、刪除</span></div><div class="kr">點一格 <kbd>⌘C</kbd> → 點別的案子 <kbd>⌘V</kbd><span>複製貼上（連結也可以；Shift 多選一次貼好幾件）</span></div>
     <h5>鍵盤</h5><div class="kr"><kbd>↑</kbd> <kbd>↓</kbd><span>換選取的案子（詳細打開時直接換）</span></div><div class="kr">改格子時 <kbd>Tab</kbd><span>跳到下一格</span></div><div class="kr"><kbd>N</kbd><span>新增案子</span></div><div class="kr"><kbd>/</kbd><span>搜尋</span></div><div class="kr"><kbd>⌘Z</kbd><span>復原</span></div><div class="kr"><kbd>Esc</kbd><span>取消選取／關掉詳細</span></div></div>`;
   function tools(){return `<div class="ptools"><span class="cssave" id="csSave"></span><input class="psrch" id="csQ" placeholder="搜尋客戶、專案、備註…" value="${esc(Q)}"><span class="pq ${HELP?'on':''}" id="csHelp">?${HELP?help():''}</span><button class="dk-add" id="csNew"><i class="ti ti-plus"></i>新增案子</button></div>`}
-  function page(p){return p==='case'?casePage():p==='cli'?cliPage():p==='set'?settlePage():p==='fx'?fxPage():''}
+  function page(p){return p==='case'?casePage():p==='cli'?cliPage():p==='set'?settlePage():p==='cash'?cashPage():p==='fx'?fxPage():''}
   const SPLIT_COLS=[['client','客戶'],['title','專案'],['amt','報價'],['st','進度'],['due','交期']];
   function splitPanel(){return `<div class="cs-split">${filterRow()}${casePage(SPLIT_COLS,true)}</div>`}
   function sumBar(){let s=$('#csSum');if(!s){s=document.createElement('div');s.id='csSum';s.className='cssum hide';document.body.appendChild(s)}const l=[...SEL].map(byId).filter(Boolean),t=l.reduce((a,b)=>a+b.amt,0);
@@ -2109,6 +2113,7 @@ var CS=(()=>{
     root.querySelectorAll('[data-editcli]').forEach(e=>e.onclick=()=>cliForm(clients().find(x=>x.key===CLI)));
     const sm=root.querySelector('#csSm');if(sm)sm.onchange=()=>{SM=sm.value;rerender()};root.querySelectorAll('[data-sp]').forEach(e=>e.onclick=()=>{SP=e.dataset.sp;rerender()});const sy=root.querySelector('#csSy');if(sy)sy.onchange=()=>{SY=+sy.value;rerender()};
     root.querySelectorAll('[data-cp]').forEach(e=>e.onclick=()=>copyBox(stmtText(CLI)));
+    root.querySelectorAll('[data-cashall]').forEach(e=>e.onclick=()=>{CASH_ALL=!CASH_ALL;rerender()});
     root.querySelectorAll('[data-cpimg]').forEach(e=>e.onclick=()=>copyStmtImg(CLI));
     root.querySelectorAll('[data-fx]').forEach(e=>e.onclick=ev=>{if(ev.target.closest('[data-fxamt],.fxact'))return;FOPEN[e.dataset.fx]=!FOPEN[e.dataset.fx];rerender()});
     root.querySelectorAll('[data-cpt]').forEach(e=>e.onclick=ev=>{ev.stopPropagation();copyTitles()});
@@ -2214,7 +2219,7 @@ window.addEventListener('resize',render);
 setDesk();syncNow();go(cur);bdAuto();
 autoReceipt();
 // 自動更新：回到 App 時檢查網站上有沒有新版，有就重新載入
-const VER=/*VER*/'20261129113947';
+const VER=/*VER*/'20261129114315';
 async function checkVer(){if(VER==='dev')return;try{const t=await (await fetch('./?v='+Date.now(),{cache:'no-store'})).text();const m=t.match(/\/\*VER\*\/'(\w+)'/);let cq=0;try{cq=JSON.parse(localStorage.getItem('caseq')||'[]').length}catch(e){}
   if(m&&m[1]!==VER&&!edit&&!touchedSinceVisible&&!pending&&!qN()&&!cq){let n=0;try{n=+sessionStorage.getItem('upd-'+m[1])||0;sessionStorage.setItem('upd-'+m[1],n+1)}catch(e){}if(n<2)location.replace(location.pathname+'?v='+m[1]+(WINP?'&page='+WINP:'')+location.hash)}}catch(e){}}
 checkVer();
