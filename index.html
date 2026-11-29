@@ -1657,7 +1657,7 @@ var CS=(()=>{
     // 改專案名稱：類型如果是之前照名稱自動判斷的，就跟著新名稱重新判斷（例如補上「業配｜」就變成業配）
     if(set['專案']!=null&&set['類型']==null&&o.kind===kindOf(o.title)&&kindOf(set['專案'])!==o.kind)set={...set,'類型':kindOf(set['專案'])};
     if(set['專案']!=null&&set['類型']==null&&o.kind==='其他'&&kindOf(set['專案'])!=='其他')set={...set,'類型':kindOf(set['專案'])};FX.flash=o.id;if(set['進度']!=null)FX.pop=o.id;if(set['進度']!=null&&/^完成/.test(set['進度'])&&cloudOn(o)&&!o.file&&set['檔案']==null)set={...set,'檔案':'雲端中'};if(set['進度']!=null&&!/^完成/.test(set['進度'])&&cloudOn(o)&&o.file==='雲端中'&&set['檔案']==null)set={...set,'檔案':''};  // 改回沒完成：檔案應該還沒上傳，拿掉雲端中// 先改畫面，再存（可以復原）
-    const old={};Object.keys(set).forEach(k=>{if(OLDF[k])old[k]=OLDF[k](o)});const schBefore=(o._schPrev!=null?o._schPrev:o.schText)||'';o._schPrev=null;if(set['進度']!=null){const pv=o._prev||{d:o.doneTxt,p:o.paidTxt};old['完成日']=pv.d||'';if(!pv.p)old['收款日']='';o._prev=null}const oldLinks=links?o.links.map(x=>({...x})):null;
+    const old={};Object.keys(set).forEach(k=>{if(OLDF[k])old[k]=OLDF[k](o)});const schBefore=(o._schPrev!=null?o._schPrev:o.schText)||'';o._schPrev=null;if(set['進度']!=null){const pv=o._prev||{d:o.doneTxt,p:o.paidTxt};old['完成日']=pv.d||'';old['收款日']=pv.p||'';o._prev=null}const oldLinks=links?o.links.map(x=>({...x})):null;
     const undo=noUndo?null:()=>upd(o,old,'已復原',oldLinks,true);
     if(set['進度']!=null&&/^完成|^取消/.test(set['進度'])&&!/^完成|^取消/.test(old['進度']||'')&&!o._noTidy)setTimeout(()=>tidyCal(o),450);
     // 完成日：改成「完成未付款」那天就是完成日（覆蓋舊的）；直接按「完成」＝收到錢，只有完成日空的才補今天
@@ -1782,7 +1782,7 @@ var CS=(()=>{
   const rules=()=>{const o={};(D&&D.rules||[]).forEach(r=>o[r.src]=/次月|月底|完成後/.test(r.k||'')?r:{...r,...DEF_RULE});srcAll().forEach(k=>{if(!o[k])o[k]={src:k,...DEF_RULE}});return o};
   // 預計入帳日：照完成日跟付款規則算。「月底加 60 天」這種整月的＝月底結算、兩個月後的月底入帳（10 月完成 → 12/31）
   const payDateOf=(d,ru)=>{if(!d||!ru)return null;const y=d.getFullYear(),m=d.getMonth();if(ru.def)return new Date(y,m+2,0);if(ru.k==='次月')return new Date(y,m+1,+ru.n||1);
-    if(ru.k==='月底加天數'){const n=+ru.n||0;return n%30===0?new Date(y,m+1+n/30,0):new Date(+new Date(y,m+1,0)+n*864e5)}return null};
+    if(ru.k==='月底加天數'){const n=+ru.n||0;return n%30===0?new Date(y,m+1+n/30,0):new Date(+new Date(y,m+1,0)+n*864e5)}if(ru.k==='完成後')return new Date(d);return null};
   // 簡訊設計（志祺七七）：同一集＝【名稱】正片＋AP＋短影音，付款看「正片」的完成日（正片完成後次月一起付）
   const GRP_SRC=['簡訊設計'];
   const grpKey=r=>{if(!GRP_SRC.includes(r.src))return null;const m=String(r.title).match(/【([^】]+)】/);return m?m[1].trim():null};
@@ -1996,9 +1996,9 @@ var CS=(()=>{
   function stMenu(el,o){const L=SEL.size>1&&SEL.has(o.id)?[...SEL].map(byId).filter(Boolean):[o];
     const m=pop(el,(L.length>1?`<div style="padding:6px 10px 4px;font-size:12px;color:#9B9993">${L.length} 件一起改成</div>`:'')+STS.map(s=>`<div class="it" data-s="${s}"><span class="st ${ST[s]||'s-none'}">${s||'未開始'}</span></div>`).join(''));
     m.onclick=ev=>{const d=ev.target.closest('[data-s]');if(!d)return;const s=d.dataset.s;m.remove();
-      if(L.length===1){if(s===o.st)return;o._prev={d:o.doneTxt,p:o.paidTxt};let t='進度改成「'+(s||'未開始')+'」';if(s==='完成未付款'&&!/^完成/.test(o.st||''))t+='，完成日記為今天 '+md(today0());else if(/^完成/.test(s)&&!o.doneTxt)t+='，完成日自動填 '+md(today0());if(s==='完成'&&!o.paidTxt){o.paidTxt=md(today0());t+='、收款日 '+o.paidTxt}upd(o,{'進度':s},t);return}
+      if(L.length===1){if(s===o.st)return;o._prev={d:o.doneTxt,p:o.paidTxt};let t='進度改成「'+(s||'未開始')+'」';if(s==='完成未付款'&&!/^完成/.test(o.st||''))t+='，完成日記為今天 '+md(today0());else if(/^完成/.test(s)&&!o.doneTxt)t+='，完成日自動填 '+md(today0());if(s==='完成'&&o.st!=='完成'){o.paidTxt=md(today0());t+='，收款日記為今天 '+o.paidTxt}upd(o,{'進度':s},t);return}
       const tg=L.filter(x=>x.st!==s);if(!tg.length)return;const olds=tg.map(x=>({'進度':x.st||'','完成日':x.doneTxt||'','收款日':x.paidTxt||''}));
-      tg.forEach(x=>{x._prev={d:x.doneTxt,p:x.paidTxt};if(s==='完成'&&!x.paidTxt)x.paidTxt=md(today0());x._noTidy=true;upd(x,{'進度':s},null,null,true);x._noTidy=false});
+      tg.forEach(x=>{x._prev={d:x.doneTxt,p:x.paidTxt};if(s==='完成'&&x.st!=='完成')x.paidTxt=md(today0());x._noTidy=true;upd(x,{'進度':s},null,null,true);x._noTidy=false});
       toast(`${tg.length} 件改成「${s||'未開始'}」`,()=>{tg.forEach((x,i)=>{x.paidTxt=olds[i]['收款日'];upd(x,olds[i],i===tg.length-1?`已復原 ${tg.length} 件`:null,null,true)})})}}
   function lkMenu(el,o){if(!o.links.length){addLink(o);return}
     // 每個連結：點名稱＝打開；右邊「改」＝修改名稱／網址，「✕」＝移除（可以復原）
@@ -2131,7 +2131,7 @@ var CS=(()=>{
     root.querySelectorAll('[data-cpt]').forEach(e=>e.onclick=ev=>{ev.stopPropagation();copyTitles()});
     root.querySelectorAll('[data-fall]').forEach(e=>e.onclick=async ev=>{ev.stopPropagation();const v=e.dataset.fall,l=ROWS.filter(cloudPending).filter(o=>v!=='已詢問'||o.file==='雲端中');if(!l.length)return;if(await choose(`${l.length} 支全部改成「${v}」？`,[['y','確定']])!=='y')return;setFile(l,v)});
     root.querySelectorAll('[data-fset]').forEach(e=>{e.onmousedown=ev=>ev.stopPropagation();e.onclick=ev=>{ev.stopPropagation();const o=byId(e.dataset.fid);const tr=e.closest('tr');if(e.dataset.fset!=='已詢問'&&tr)tr.animate([{opacity:1},{opacity:0,transform:'translateX(12px)'}],{duration:220,fill:'forwards'});setTimeout(()=>setFile([o],e.dataset.fset),e.dataset.fset!=='已詢問'?230:0)}});
-    root.querySelectorAll('[data-paid]').forEach(e=>{e.onmousedown=ev=>ev.stopPropagation();e.onclick=ev=>{ev.stopPropagation();const o=byId(e.dataset.paid);o._prev={d:o.doneTxt,p:o.paidTxt};if(!o.paidTxt)o.paidTxt=md(today0());const tr=e.closest('tr');const go=()=>upd(o,{'進度':'完成'},`「${o.title}」收到了 ${fmt(o.amt)}，收款日 ${o.paidTxt}`);if(tr)tr.animate([{opacity:1},{opacity:0,transform:'translateX(12px)'}],{duration:220,fill:'forwards'});setTimeout(go,tr?230:0)}});
+    root.querySelectorAll('[data-paid]').forEach(e=>{e.onmousedown=ev=>ev.stopPropagation();e.onclick=ev=>{ev.stopPropagation();const o=byId(e.dataset.paid);o._prev={d:o.doneTxt,p:o.paidTxt};o.paidTxt=md(today0());const tr=e.closest('tr');const go=()=>upd(o,{'進度':'完成'},`「${o.title}」收到了 ${fmt(o.amt)}，收款日 ${o.paidTxt}`);if(tr)tr.animate([{opacity:1},{opacity:0,transform:'translateX(12px)'}],{duration:220,fill:'forwards'});setTimeout(go,tr?230:0)}});
     root.querySelectorAll('[data-owek]').forEach(e=>e.onclick=()=>{const k=+e.dataset.owek,S=settle();S.pop();const w=e.dataset.ow||'owe',F={done:r=>/^完成/.test(r.st),got:r=>r.st==='完成',owe:r=>r.st==='完成未付款'}[w],T={done:'已完成',got:'已收到',owe:'還沒收到'}[w];
       const l=S.filter(x=>x.key===k&&F(x.r)).map(x=>x.r).sort((a,b)=>(a.paid||a.done||0)-(b.paid||b.done||0));
       // 已收到：多顯示收款日；已完成：標出哪幾件還沒收到
@@ -2217,7 +2217,7 @@ var CS=(()=>{
     ov.querySelector('[data-pst]').onclick=async()=>{const k=await choose('改進度',STS.map(x=>[x||'__none',x||'未開始']));if(!k)return;const s2=k==='__none'?'':k;if(s2===o.st)return;o._prev={d:o.doneTxt,p:o.paidTxt};upd(o,{'進度':s2},'進度改成「'+(s2||'未開始')+'」');close();phoneDraw()};
     ov.querySelector('[data-preadd]').onclick=()=>{close();reAddPend(o)};
     const pf=ov.querySelector('[data-pfile]');if(pf)pf.onclick=async()=>{const k=await choose('檔案狀態',['',...FILE_ST].map(x=>[x||'__none',x||'未設定']));if(!k)return;const v=k==='__none'?'':k;if(v!==o.file)upd(o,{'檔案':v},'檔案改成「'+(v||'未設定')+'」');close();phoneDraw()};
-    const pp=ov.querySelector('[data-ppaid]');if(pp)pp.onclick=()=>{o._prev={d:o.doneTxt,p:o.paidTxt};if(!o.paidTxt)o.paidTxt=md(today0());upd(o,{'進度':'完成'},`收到了 ${fmt(o.amt)}，收款日 ${o.paidTxt}`);close();phoneDraw()}}
+    const pp=ov.querySelector('[data-ppaid]');if(pp)pp.onclick=()=>{o._prev={d:o.doneTxt,p:o.paidTxt};o.paidTxt=md(today0());upd(o,{'進度':'完成'},`收到了 ${fmt(o.amt)}，收款日 ${o.paidTxt}`);close();phoneDraw()}}
   return {phoneOpen,copyPaste:ev=>PAGE!=='cal'&&copyPaste(ev),searchInto,openCase,load,page,tools,bind,splitPanel,key,busy,newCase,drawer,rows:()=>ROWS,has:()=>!!D,highlight,cardsFx:()=>{FX.cards=true}};
 })();
 
@@ -2231,7 +2231,7 @@ window.addEventListener('resize',render);
 setDesk();syncNow();go(cur);bdAuto();
 autoReceipt();
 // 自動更新：回到 App 時檢查網站上有沒有新版，有就重新載入
-const VER=/*VER*/'20261129115527';
+const VER=/*VER*/'20261129120006';
 async function checkVer(){if(VER==='dev')return;try{const t=await (await fetch('./?v='+Date.now(),{cache:'no-store'})).text();const m=t.match(/\/\*VER\*\/'(\w+)'/);let cq=0;try{cq=JSON.parse(localStorage.getItem('caseq')||'[]').length}catch(e){}
   if(m&&m[1]!==VER&&!edit&&!touchedSinceVisible&&!pending&&!qN()&&!cq){let n=0;try{n=+sessionStorage.getItem('upd-'+m[1])||0;sessionStorage.setItem('upd-'+m[1],n+1)}catch(e){}if(n<2)location.replace(location.pathname+'?v='+m[1]+(WINP?'&page='+WINP:'')+location.hash)}}catch(e){}}
 checkVer();
