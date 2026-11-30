@@ -1903,7 +1903,7 @@ var CS=(()=>{
     const mx=Math.max(1,...ms.flatMap(k=>[made[k]||0,inn[k]||0])),mn=k=>(k%100)+' 月',rng=`${mn(base[0])}${n>1?'–'+mn(base[n-1]):''}`;
     const bar=(v,c)=>`<div class="tr"><i style="width:${v/mx*100}%;background:${c}"></i></div>`;
     // 上面：跟結算頁一樣的大卡（標題列＋三等分數字）；下面：每月一張方卡（A 款：兩個大數字＋粗橫條）
-    const stat=`<div class="cpanel bigc"><div><b>平均</b><span class="mu">　${rng}</span></div><div class="nums"><div><small>估算平均月薪</small><b>${fmt(avgIn)}</b></div><div><small>平均月做完</small><b>${fmt(avgMade)}</b></div><div></div></div>${n<6?`<div class="cnote">只有 ${n} 個月的資料，僅供參考；做滿 6 個月後會比較準。</div>`:''}<div class="cnote">入帳＝隔月 15 號前收到的錢（例：10 月＝10/16～11/15 入帳）。</div></div>`;
+    const stat=`<div class="cpanel bigc"><div><b>平均</b><span class="mu">　${rng}</span></div><div class="nums"><div><small>估算平均月薪</small><b>${fmt(avgIn)}</b></div><div><small>平均月做完</small><b>${fmt(avgMade)}</b></div><div></div></div>${n<6?`<div class="cnote">只有 ${n} 個月的資料，僅供參考；做滿 6 個月後會比較準。</div>`:''}</div>`;
     const card=k=>{const a=made[k]||0,b=inn[k]||0,d=b-a;return `<div class="c"><div class="mh"><b>${mn(k)}</b><em>${open(k)?'進行中':est[k]?'入帳含推算':''}</em></div>
       <div class="kv"><small class="cl" data-cashl="${k}m">做完 ›</small><b>${fmt(a)}</b>${bar(a,'#C9C7C0')}</div><div class="kv"><small class="cl" data-cashl="${k}i">入帳 ›</small><b>${fmt(b)}</b>${bar(b,'#8FAF7E')}</div><div class="diff ${d>=0?'up':'dn'}">入帳比做完${d>=0?'多':'少'} ${fmt(Math.abs(d))}</div></div>`};
     return stat+`<div class="cpanel cash"><div class="cmc">${(CASH_ALL?ms:ms.slice(-4)).map(card).join('')}</div>${ms.length>4?`<div class="cmore" data-cashall>${CASH_ALL?'收起來':`展開全部（${ms.length} 個月）`}</div>`:''}</div>`}
@@ -2231,7 +2231,7 @@ window.addEventListener('resize',render);
 setDesk();syncNow();go(cur);bdAuto();
 autoReceipt();
 // 自動更新：回到 App 時檢查網站上有沒有新版，有就重新載入
-const VER=/*VER*/'20261130223240';
+const VER=/*VER*/'20261201001406';
 async function checkVer(){if(VER==='dev')return;try{const t=await (await fetch('./?v='+Date.now(),{cache:'no-store'})).text();const m=t.match(/\/\*VER\*\/'(\w+)'/);let cq=0;try{cq=JSON.parse(localStorage.getItem('caseq')||'[]').length}catch(e){}
   if(m&&m[1]!==VER&&!edit&&!touchedSinceVisible&&!pending&&!qN()&&!cq){let n=0;try{n=+sessionStorage.getItem('upd-'+m[1])||0;sessionStorage.setItem('upd-'+m[1],n+1)}catch(e){}if(n<2)location.replace(location.pathname+'?v='+m[1]+(WINP?'&page='+WINP:'')+location.hash)}}catch(e){}}
 checkVer();
