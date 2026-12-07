@@ -393,7 +393,7 @@ body.desk #desk{display:block;max-width:1480px;margin:0 auto;padding:22px 28px 4
 .dk-side.over{box-shadow:inset 0 0 0 2px #9B9993}
 .dp{border:1px dashed #C9C6BF;border-radius:10px;padding:8px 10px;margin-bottom:8px;cursor:grab;background:#FAFAF8;font-size:13px;line-height:1.4}
 .dp small{display:block;color:var(--mu);font-size:11px}.dp small.soon{color:var(--hol);font-weight:600}
-.dk-side .emp{color:#6E7F5C;font-size:13px;padding:4px 0 10px}.dk-side .tip{font-size:11px;color:var(--mu);line-height:1.5;border-top:1px solid var(--line);padding-top:8px;margin-top:4px}
+.dk-side .emp{color:#6E7F5C;font-size:13px;padding:4px 0 10px}.dk-mine{border-top:1px solid var(--line);margin-top:6px;padding-top:12px}.dk-mine.over{box-shadow:0 0 0 2px #9B9993;border-radius:10px}.dk-mine .madd{margin-left:auto;border:0;background:#F2F1EE;border-radius:8px;width:24px;height:24px;font-size:15px;line-height:1;color:#45443F;cursor:pointer}.dk-mine .madd:hover{background:#E6E4DF}.dk-mine .minp{width:100%;box-sizing:border-box;border:1.5px solid #262624;border-radius:10px;padding:7px 10px;font:inherit;font-size:13px;margin-bottom:8px;outline:0}.dp.mine{border:1px solid #E6E4DF;background:#fff;position:relative;padding-right:24px}.dp.mine .mx{position:absolute;right:6px;top:8px;font-size:13px;color:#9B9993;opacity:0;cursor:pointer}.dp.mine:hover .mx{opacity:1}.dp.mine .mx:hover{color:#262624}.dk-mine .memp{font-size:12px;color:var(--mu);padding:2px 0 6px;line-height:1.5}.dk-side .tip{font-size:11px;color:var(--mu);line-height:1.5;border-top:1px solid var(--line);padding-top:8px;margin-top:4px}
 .dm{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));border-top:1px solid var(--line);border-left:1px solid var(--line)}
 .dm .wh{font-size:12px;color:var(--mu);padding:6px 8px;border-right:1px solid var(--line);border-bottom:1px solid var(--line);background:#FAFAF8}
 .dc{border-right:1px solid var(--line);border-bottom:1px solid var(--line);padding:5px 6px 8px;min-height:120px;min-width:0}
@@ -1228,7 +1228,12 @@ function drawPicker(){if(!PK){$('#ovl').innerHTML='';return}const {y,m}=PK,first
 
 // ---- 待排：剪輯表裡還沒排進月曆的案子 ----
 try{const c=JSON.parse(localStorage.getItem('pendcache')||'null');if(c){PEND=c.pending||[];OPEN=c.open||[]}}catch(e){}
-async function loadPending(){try{const r=await call('pending',{});PEND=pendIn(r.pending);OPEN=r.open||[];try{localStorage.setItem('pendcache',JSON.stringify({pending:PEND,open:OPEN}))}catch(e){}if(busyUI())renderPend();bgRender()}catch(e){}}
+// 我的待排：自己的事情（不是剪輯表的案子），存在月曆試算表隱藏分頁 _我的待排
+let MINE=[],MLAST=0,MADD=false,MADDV='';try{MINE=JSON.parse(localStorage.getItem('minecache')||'[]')||[]}catch(e){}
+const mid=()=>'m'+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+function mineIn(l){if(!Array.isArray(l)||Date.now()-MLAST<20000)return;const a=JSON.stringify(l);if(a===JSON.stringify(MINE))return;MINE=l;try{localStorage.setItem('minecache',a)}catch(e){}if(DESK&&!busyUI())renderDesk()}  // 剛自己改過就先不吃伺服器的
+function mineSave(){MLAST=Date.now();try{localStorage.setItem('minecache',JSON.stringify(MINE))}catch(e){}call('mineSet',{items:MINE}).then(()=>{MLAST=Date.now()}).catch(e=>toast('我的待排沒存成功：'+((e&&e.message)||e)))}
+async function loadPending(){try{const r=await call('pending',{});PEND=pendIn(r.pending);OPEN=r.open||[];mineIn(r.mine);try{localStorage.setItem('pendcache',JSON.stringify({pending:PEND,open:OPEN}))}catch(e){}if(busyUI())renderPend();bgRender()}catch(e){}}
 // 這件待辦是不是剪輯表裡的案子（跟後端同一套比對：編號＋｜後面的字，或專案名稱開頭）
 const normT=t=>String(t).toUpperCase().replace(/[\s.．・·]/g,'');
 const GENERIC=['短影音','PODCAST','業配','長片','影片','剪輯'];
@@ -1297,7 +1302,7 @@ function syncNow(quiet){if(syncing)return syncing;LASTSYNC=Date.now();if(!quiet)
   const snap=()=>JSON.stringify([keys.map(k=>M[k]),PEND,OPEN,PER]);const before=quiet?snap():'';
   const g0=CGEN;syncing=call('boot',{months:keys.map(k=>k.split('-').map(Number))}).then(r=>{
       if(g0===CGEN)Object.keys(r.months||{}).forEach(k=>{M[k]=normM(r.months[k]);delete STALE[k]});
-      PEND=pendIn(r.pending);OPEN=r.open||[];if(r.periods){PER=r.periods;PERC=null;try{localStorage.setItem('percache',JSON.stringify(PER))}catch(e){}}try{localStorage.setItem('pendcache',JSON.stringify({pending:PEND,open:OPEN}))}catch(e){}
+      PEND=pendIn(r.pending);OPEN=r.open||[];mineIn(r.mine);if(r.periods){PER=r.periods;PERC=null;try{localStorage.setItem('percache',JSON.stringify(PER))}catch(e){}}try{localStorage.setItem('pendcache',JSON.stringify({pending:PEND,open:OPEN}))}catch(e){}
       SYNCERR='';syncTxt();if(typeof CS!=='undefined'&&DESK&&PAGE!=='cal')CS.load(true);applyQ();persist();if(quiet&&snap()===before){if(qN())flushQ(true);return}  // 沒變就不重畫
       if(busyUI())renderPend();bgRender();if(!quiet)syncPill('ok');if(qN())flushQ(true)})
     .catch(e=>{const why=e&&e.message==='Failed to fetch'?'連不上網路':(e&&e.message)||'';SYNCERR=why||'稍後再試';syncTxt();if(!quiet)syncPill('err',why);if(qN())qLater()})
@@ -1390,7 +1395,11 @@ function deskWeek(){const days=deskDays();let h=`<div class="dw">${days.map(o=>{
 function deskDay(){const o=DREF,z=zones(o,true);return `<div class="dd" data-day="${keyOf(o)}"><div class="sec">工作</div>${z.a||'<div class="emp">這天沒有工作</div>'}<div class="zl"></div><div class="sec">Zhao's</div>${z.b||'<div class="emp">—</div>'}${addHTML(o)}<button class="dd-add" data-add="${keyOf(o)}"><i class="ti ti-plus"></i>新增</button></div>`}
 // 待排多選（跟案件表加總金額一樣）：按住 Shift 點或拖過卡片＝選取；不按 Shift 拖其中一張＝全部一起排到那天
 let PSEL=new Set(),PSD=null;
-function deskSide(){PSEL.forEach(id=>{if(!PEND.some(p=>p.id===id))PSEL.delete(id)});return `<div class="dk-side" id="dkSide"><h4>待排${PEND.length?`<b>${PEND.length}</b>`:''}${PSEL.size?`<span class="psel-n">已選 ${PSEL.size} 張<span data-pclr>取消</span></span>`:PEND.length>1?'<span class="psel-n hint">按住 Shift 點／拖＝多選</span>':''}</h4>${PEND.length?PEND.map((p,i)=>`<div class="dp ${PSEL.has(p.id)?'psel':''} ${DDRAG&&DDRAG.type==='pend'&&(DDRAG.p===p||(DDRAG.many&&DDRAG.many.includes(p)))?'hid':''}" draggable="false" data-p="${i}"><small>${esc(p.client)}${p.status?'・'+esc(p.status):''}</small>${esc(p.title)}${p.due?`<small class="${dueSoon(p.due)?'soon':''}">交期 ${esc(p.due)}</small>`:''}</div>`).join(''):(DFX.pclr&&Date.now()-DFX.pclr<2200?`<div class="pclr" style="--t:-${Date.now()-DFX.pclr}ms"><svg width="54" height="54" viewBox="0 0 40 40"><circle cx="20" cy="20" r="17" fill="none" stroke="#C5AECF" stroke-width="2.4" stroke-dasharray="107" class="cc"/><path d="M12 20.5l5.5 5.5L28 15" fill="none" stroke="#C5AECF" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="26" class="ck"/></svg></div>`:'')+'<div class="emp">✓ 全部排好了</div>'}<div class="tip">拖進日期就排好；把月曆上的案子拖回這裡＝放回待排。<br>滑鼠指著卡片（或點一下選取）按空白鍵＝完成劃線（再按一次取消）；按 Delete＝刪除、⌘Z 復原。<br>快速點兩下＝直接改文字、右鍵或 Enter＝完整編輯。<br>⌘C 複製卡片 → 滑鼠移到別天按 ⌘V 貼上。<br>↑↓ 選卡片、空白鍵完成、Enter 編輯、Shift+←→ 移到前／後一天。<br>N 新增、F 找空檔、← → 換頁、T 回今天、Esc 取消選取。</div></div>`}
+function deskSide(){PSEL.forEach(id=>{if(!PEND.some(p=>p.id===id))PSEL.delete(id)});return `<div class="dk-side" id="dkSide"><h4>待排${PEND.length?`<b>${PEND.length}</b>`:''}${PSEL.size?`<span class="psel-n">已選 ${PSEL.size} 張<span data-pclr>取消</span></span>`:PEND.length>1?'<span class="psel-n hint">按住 Shift 點／拖＝多選</span>':''}</h4>${PEND.length?PEND.map((p,i)=>`<div class="dp ${PSEL.has(p.id)?'psel':''} ${DDRAG&&DDRAG.type==='pend'&&(DDRAG.p===p||(DDRAG.many&&DDRAG.many.includes(p)))?'hid':''}" draggable="false" data-p="${i}"><small>${esc(p.client)}${p.status?'・'+esc(p.status):''}</small>${esc(p.title)}${p.due?`<small class="${dueSoon(p.due)?'soon':''}">交期 ${esc(p.due)}</small>`:''}</div>`).join(''):(DFX.pclr&&Date.now()-DFX.pclr<2200?`<div class="pclr" style="--t:-${Date.now()-DFX.pclr}ms"><svg width="54" height="54" viewBox="0 0 40 40"><circle cx="20" cy="20" r="17" fill="none" stroke="#C5AECF" stroke-width="2.4" stroke-dasharray="107" class="cc"/><path d="M12 20.5l5.5 5.5L28 15" fill="none" stroke="#C5AECF" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="26" class="ck"/></svg></div>`:'')+'<div class="emp">✓ 全部排好了</div>'}${mineSide()}</div>`}
+function mineSide(){const hid=m=>DDRAG&&DDRAG.type==='mine'&&DDRAG.m===m;return `<div class="dk-mine" id="dkMine"><h4>我的待排${MINE.length?`<b>${MINE.length}</b>`:''}<button class="madd" data-madd title="新增一張自己的待排">＋</button></h4>
+  ${MADD?`<input class="minp" id="dkMineIn" placeholder="輸入後按兩下 Enter" value="${esc(MADDV)}">`:''}
+  ${MINE.map((m,i)=>`<div class="dp mine ${hid(m)?'hid':''}" data-m="${i}" style="${m.bg?`background:${esc(m.bg)};`:''}${m.fc?`color:${esc(m.fc)};`:''}${m.bold?'font-weight:600;':''}"><span class="mt">${esc(m.text)}</span><i class="ti ti-x mx" data-mx="${i}" title="刪掉"></i></div>`).join('')}
+  ${!MINE.length&&!MADD?'<div class="memp">把月曆上的卡片拖到這裡，或按＋新增</div>':''}</div>`}
 let COMPOSING=false;document.addEventListener('compositionstart',()=>{COMPOSING=true},true);document.addEventListener('compositionend',()=>{COMPOSING=false},true);
 function renderDesk(){if(!DESK)return;if(COMPOSING&&!renderDesk._cz){renderDesk._cz=setTimeout(()=>{renderDesk._cz=null;renderDesk()},400);return}if(COMPOSING)return;const el=$('#desk'),pv=$('#dkInp')?$('#dkInp').value:null;PEND.sort((a,b)=>dueKey(a.due)-dueKey(b.due));
   const tabs=`<div class="pgbar"><div class="pg">${WINP?`<span class="on">${PGN[PAGE]||''}</span>`:[['cal','月曆'],['case','案件'],['cli','客戶'],['set','結算'],['cash','現金流'],['fx','花費']].map(x=>`<span data-pg="${x[0]}" class="${PAGE===x[0]?'on':''}">${x[1]}</span>`).join('')}</div><div class="pwin">${WINP?'<button class="pgw" id="pgMerge" title="關掉這個視窗，回到主視窗"><i class="ti ti-arrows-minimize"></i>合併回主視窗</button>':'<button class="pgw" id="pgPop" title="把一頁拉成獨立視窗，可以跟主視窗並排擺"><i class="ti ti-external-link"></i>開新視窗</button>'}</div>${PAGE!=='cal'&&PAGE!=='split'?CS.tools():''}</div>`;
@@ -1418,12 +1427,15 @@ async function deskVanish(el){if(!el)return;el.style.overflow='hidden';await set
 async function deskAddItem(o,text){text=text.trim();if(!text)return;DFX.nw={k:keyOf(o),t:text};await ensureMonth(o.y,o.m);save([{o,items:clone(dayItems(o)).concat([{text,done:false,bg:'',fc:'',bold:false,note:''}])}]);toast(`已新增到 ${o.m}/${o.d}（${CATN[autoCat(text)]}）`)}
 async function deskDrop(o,bi){const d=DDRAG;DDRAG=null;if(!d)return;await ensureMonth(o.y,o.m);
   if(d.type==='pend'&&d.many){DFX.bump=keyOf(o);PSEL.clear();scheduleMany(d.many,o);return}
+  if(d.type==='mine'){const m=d.m,i0=MINE.indexOf(m);if(i0<0)return;const it={...m};delete it.id;it.done=false;MINE.splice(i0,1);mineSave();DFX.bump=keyOf(o);DFX.nw={k:keyOf(o),t:it.text};const t=clone(dayItems(o));t.splice(bi==null?t.length:bi,0,it);save([{o,items:t}]);
+    toast(`已排到 ${o.m}/${o.d}`,()=>{const now=clone(dayItems(o)),j=now.findIndex(x=>x.text===it.text);if(j>=0)now.splice(j,1);save([{o,items:now}]);MINE.splice(Math.min(i0,MINE.length),0,m);mineSave();renderDesk()});return}
   if(d.type==='pend'){DFX.bump=keyOf(o);DFX.nw={k:keyOf(o),t:d.p.text};schedule(d.p,o);return}
   const src=parseK(d.key),sItems=clone(dayItems(src)),it=sItems[d.i];if(!it||it.span||it.virtual)return;
   if(same(src,o)){if(bi==null||bi===d.i||bi===d.i+1)return;sItems.splice(d.i,1);sItems.splice(bi>d.i?bi-1:bi,0,it);save([{o,items:sItems}]);return}
   sItems.splice(d.i,1);const t=clone(dayItems(o));t.splice(bi==null?t.length:bi,0,it);DFX.bump=keyOf(o);save([{o:src,items:sItems},{o,items:t}]);toast(`已移到 ${o.m}/${o.d}`)}
-function deskBack(){const d=DDRAG;DDRAG=null;if(!d||d.type!=='item')return;const src=parseK(d.key),sItems=clone(dayItems(src)),it=sItems[d.i];if(!it)return;const cs=caseOf(it.text);
-  if(!cs){toast('這件不是剪輯表的案子，不能放回待排');return}sItems.splice(d.i,1);if(!PEND.some(p=>p.id===cs.id))PEND.push(cs);save([{o:src,items:sItems}]);
+function deskBack(toMine){const d=DDRAG;DDRAG=null;if(!d||d.type!=='item')return;const src=parseK(d.key),sItems=clone(dayItems(src)),it=sItems[d.i];if(!it)return;const cs=caseOf(it.text);
+  if(!cs||toMine){const m={...clone(it),id:mid(),done:false};sItems.splice(d.i,1);MINE.push(m);mineSave();save([{o:src,items:sItems}]);  // 不是案子（或拖到「我的待排」）＝放進我的待排
+    toast('已放進我的待排',()=>{MINE=MINE.filter(x=>x!==m);mineSave();const now=clone(dayItems(src));now.splice(Math.min(d.i,now.length),0,it);save([{o:src,items:now}])});return}sItems.splice(d.i,1);if(!PEND.some(p=>p.id===cs.id))PEND.push(cs);save([{o:src,items:sItems}]);
   toast('已放回待排',()=>{PEND=PEND.filter(p=>p.id!==cs.id);const now=clone(dayItems(src));now.splice(Math.min(d.i,now.length),0,it);save([{o:src,items:now}])})}
 function bindDesk(){const el=$('#desk');
   $('#dkPv').onclick=()=>deskStep(-1);$('#dkNx').onclick=()=>deskStep(1);
@@ -1455,11 +1467,19 @@ function bindDesk(){const el=$('#desk');
     k.onmouseenter=()=>{if(PDR&&PDR.on)return;DHOV={k:k.dataset.k,i};const sp=k.querySelector('span[data-full]');if(sp){sp._s=sp.textContent;sp.textContent=sp.dataset.full}k.style.transform='';const r=k.getBoundingClientRect(),mx=$('#desk .dk-main').getBoundingClientRect().right-8;if(r.right>mx)k.style.transform=`translateX(${mx-r.right}px)`};k.onmouseleave=()=>{const sp=k.querySelector('span[data-full]');if(sp&&sp._s!=null)sp.textContent=sp._s;k.style.transform='';if(DHOV&&DHOV.k===k.dataset.k&&DHOV.i===i)DHOV=null};
     k.oncontextmenu=ev=>{ev.preventDefault();if(!it)return;if(it.span){spanMenu(o,i);return}cur=o;cardMenu(i)};
   });
-  el.querySelectorAll('.dp').forEach(p=>{p.onclick=ev=>{if(Date.now()-NOCLICK<350)return;const it=PEND[+p.dataset.p];
+  el.querySelectorAll('.dp:not(.mine)').forEach(p=>{p.onclick=ev=>{if(Date.now()-NOCLICK<350)return;const it=PEND[+p.dataset.p];
     if(ev.shiftKey)return;  // Shift 的選取在 pointerdown 就處理了
     pendMenu(it)}});
-  el.querySelectorAll('.dp').forEach(p=>{p.onpointerenter=ev=>{if(PSD&&ev.buttons&1){const it=PEND[+p.dataset.p];if(it&&!PSEL.has(it.id)){PSEL.add(it.id);p.classList.add('psel');PSD.ch=true}}}});
+  el.querySelectorAll('.dp:not(.mine)').forEach(p=>{p.onpointerenter=ev=>{if(PSD&&ev.buttons&1){const it=PEND[+p.dataset.p];if(it&&!PSEL.has(it.id)){PSEL.add(it.id);p.classList.add('psel');PSD.ch=true}}}});
   const pc=el.querySelector('[data-pclr]');if(pc)pc.onclick=ev=>{ev.stopPropagation();PSEL.clear();renderDesk()};
+  const ma=el.querySelector('[data-madd]');if(ma)ma.onclick=()=>{MADD=!MADD;MADDV='';renderDesk()};
+  const mi=$('#dkMineIn');if(mi){mi.focus();mi.setSelectionRange(mi.value.length,mi.value.length);mi.oninput=()=>{MADDV=mi.value};
+    mi.onkeydown=ev=>{ev.stopPropagation();if(ev.key==='Enter'){ev.preventDefault();if(dblEnter(ev)){const t=mi.value.trim();MADDV='';if(t){MINE.push({id:mid(),text:t,done:false,bg:'',fc:'',bold:false,note:''});mineSave()}renderDesk()}}else if(ev.key==='Escape'){MADD=false;MADDV='';renderDesk()}};
+    mi.onblur=()=>setTimeout(()=>{if(MADD&&!mi.value.trim()&&document.activeElement!==$('#dkMineIn')){MADD=false;renderDesk()}},150)}
+  el.querySelectorAll('[data-mx]').forEach(x=>{x.onpointerdown=ev=>ev.stopPropagation();x.onclick=ev=>{ev.stopPropagation();const i=+x.dataset.mx,m=MINE[i];if(!m)return;MINE.splice(i,1);mineSave();renderDesk();toast('已刪掉：'+m.text,()=>{MINE.splice(Math.min(i,MINE.length),0,m);mineSave();renderDesk()})}});
+  el.querySelectorAll('.dp.mine').forEach(p=>{p.ondblclick=ev=>{const i=+p.dataset.m,m=MINE[i];if(!m)return;const sp=p.querySelector('.mt');const inp=document.createElement('input');inp.className='minp';inp.value=m.text;sp.replaceWith(inp);inp.focus();inp.select();let dn=false;
+    const fin=ok=>{if(dn)return;dn=true;const t=inp.value.trim();if(ok&&t&&t!==m.text){m.text=t;mineSave()}renderDesk()};
+    inp.onpointerdown=e=>e.stopPropagation();inp.onkeydown=e=>{e.stopPropagation();if(e.key==='Enter'){e.preventDefault();if(dblEnter(e))fin(true)}else if(e.key==='Escape')fin(false)};inp.onblur=()=>fin(true)}});
 }
 // 在卡片上直接改文字；多天行程整串一起改
 async function deskRename(d,t){const o=parseK(d.k);let i=d.i,it=dayItems(o)[i];if(!it||String(it.text)!==String(d.t)){i=dayItems(o).findIndex(x=>!x.span&&String(x.text)===String(d.t));it=dayItems(o)[i]}
@@ -1514,7 +1534,7 @@ document.addEventListener('mousedown',ev=>{if(DESK&&ev.detail>1&&ev.target.close
 // 電腦版：除了輸入框，整頁都不會開始選字（拖曳放開時不會整片反藍）
 document.addEventListener('selectstart',ev=>{if(!DESK)return;const t=ev.target.nodeType===1?ev.target:ev.target.parentElement;if(!t||!t.closest('input,textarea,[contenteditable]'))ev.preventDefault()});
 document.addEventListener('pointerdown',ev=>{if(!DESK||ev.button!==0||edit||PDR)return;const s=ev.target.closest('#desk .k[data-i],#desk .dp');if(!s)return;
-  if(ev.shiftKey&&s.classList.contains('dp')){ev.preventDefault();const it=PEND[+s.dataset.p];if(!it)return;if(PSEL.has(it.id)){PSEL.delete(it.id);s.classList.remove('psel')}else{PSEL.add(it.id);s.classList.add('psel')}PSD={ch:true};return}
+  if(ev.shiftKey&&s.classList.contains('dp')&&!s.classList.contains('mine')){ev.preventDefault();const it=PEND[+s.dataset.p];if(!it)return;if(PSEL.has(it.id)){PSEL.delete(it.id);s.classList.remove('psel')}else{PSEL.add(it.id);s.classList.add('psel')}PSD={ch:true};return}
   if(s.classList.contains('k')){const it=dayItems(parseK(s.dataset.k))[+s.dataset.i];if(!it||it.span||it.virtual)return}
   PDR={src:s,x0:ev.clientX,y0:ev.clientY,x:ev.clientX,y:ev.clientY,on:false}});
 document.addEventListener('pointermove',ev=>{const P=PDR;if(!P)return;P.x=ev.clientX;P.y=ev.clientY;
@@ -1526,8 +1546,8 @@ document.addEventListener('keydown',ev=>{if(ev.key==='Escape'&&PSEL.size&&!(PDR&
 window.addEventListener('blur',()=>{if(PDR&&PDR.on)dEnd(PDR,true)});
 function dStart(P){const s=P.src;P.on=true;try{getSelection().removeAllRanges()}catch(e){}clearTimeout(s._ct);if(s.onmouseleave)s.onmouseleave();
   const r=s.getBoundingClientRect(),cs=getComputedStyle(s);P.dx=P.x0-r.left;P.dy=P.y0-r.top;P.h=r.height;P.mb=cs.marginBottom;P.vx=0;P.lx=P.x;P.rot=0;P.sc=1;
-  P.pend=s.classList.contains('dp');DDRAG=P.pend?{type:'pend',p:PEND[+s.dataset.p]}:{type:'item',key:s.dataset.k,i:+s.dataset.i};
-  if(P.pend&&PSEL.size>1&&PSEL.has(DDRAG.p.id)){DDRAG.many=PEND.filter(x=>PSEL.has(x.id));document.querySelectorAll('#desk .dp.psel').forEach(e=>{if(e!==s)e.classList.add('hid')})}
+  P.pend=s.classList.contains('dp');DDRAG=s.classList.contains('mine')?{type:'mine',m:MINE[+s.dataset.m]}:P.pend?{type:'pend',p:PEND[+s.dataset.p]}:{type:'item',key:s.dataset.k,i:+s.dataset.i};
+  if(DDRAG.type==='pend'&&PSEL.size>1&&PSEL.has(DDRAG.p.id)){DDRAG.many=PEND.filter(x=>PSEL.has(x.id));document.querySelectorAll('#desk .dp.psel').forEach(e=>{if(e!==s)e.classList.add('hid')})}
   const g=s.cloneNode(true);g.classList.remove('sel','pop','hid');g.classList.add('ghost');
   ['fontSize','padding','borderRadius','lineHeight','fontWeight','backgroundColor','color','boxShadow','border'].forEach(k=>g.style[k]=cs[k]);
   Object.assign(g.style,{position:'fixed',left:'0',top:'0',width:r.width+'px',margin:'0',zIndex:'999',pointerEvents:'none',transition:'none',transform:`translate(${r.left}px,${r.top}px)`});
@@ -1553,7 +1573,7 @@ function dHit(P){const x=P.x,y=P.y;document.querySelectorAll('#desk .over,#desk 
   if(dir){const b=$(dir<0?'#dkPv':'#dkNx');if(b)b.classList.add('hot');if(P.edge!==dir){P.edge=dir;clearTimeout(P.et);P.et=setTimeout(function f(){if(!P.on||P.edge!==dir)return;deskStep(dir);P.slot=null;P.zone=null;setTimeout(()=>{if(P.on)dHit(P)},30);P.et=setTimeout(f,1000)},650)}}
   else{P.edge=0;clearTimeout(P.et)}
   const sd=hitEl('#dkSide',x,y);
-  if(sd){if(!P.pend){sd.classList.add('over');P.tgt={t:'side'}}else P.tgt=null;dSlot(P,null,null);return}
+  if(sd){if(!P.pend){const mz=hitEl('#dkMine',x,y);(mz||sd).classList.add('over');P.tgt={t:'side',mine:!!mz}}else P.tgt=null;dSlot(P,null,null);return}
   let z=hitEl('#desk .dk-main [data-day]:not(.hd)',x,y);
   if(!z){const hd=hitEl('#desk .dw .hd[data-day]',x,y);if(hd)z=$(`#desk .dw .cl[data-day="${hd.dataset.day}"]`)}
   if(!z){P.tgt=null;dSlot(P,null,null);return}
@@ -1572,7 +1592,7 @@ async function dEnd(P,cancel){try{getSelection().removeAllRanges()}catch(e){}P.o
   if(t&&t.t==='day'&&P.slot&&P.slot.isConnected){const r=P.slot.getBoundingClientRect();await fly(r,P.pend);
     if(!P.pend)DFX.land={k:keyOf(t.o),t:dayItems(parseK(DDRAG.key))[DDRAG.i]?.text,at:Date.now()};
     await deskDrop(t.o,t.bi);setTimeout(()=>g.remove(),16);if(P.src.isConnected&&P.src.classList.contains('hid'))renderDesk()}
-  else if(t&&t.t==='side'){const sd=$('#dkSide').getBoundingClientRect();await fly({left:sd.left+20,top:sd.top+30},true);g.remove();deskBack();if(P.src.isConnected)renderDesk()}
+  else if(t&&t.t==='side'){const sd=$('#dkSide').getBoundingClientRect();await fly({left:sd.left+20,top:sd.top+30},true);g.remove();deskBack(t.mine);if(P.src.isConnected)renderDesk()}
   else{DDRAG=null;if(P.slot&&P.slot.isConnected)P.slot.remove();let r=null;
     if(P.src.isConnected){P.src.classList.remove('hid');P.src.style.visibility='hidden';r=P.src.getBoundingClientRect()}
     if(r){await settle(g.animate([{transform:g.style.transform},{transform:`translate(${r.left}px,${r.top}px) rotate(0deg) scale(1)`}],{duration:320,easing:'cubic-bezier(.3,1.35,.5,1)',fill:'forwards'}),320);P.src.style.visibility=''}
@@ -2232,7 +2252,7 @@ window.addEventListener('resize',render);
 setDesk();syncNow();go(cur);bdAuto();
 autoReceipt();
 // 自動更新：回到 App 時檢查網站上有沒有新版，有就重新載入
-const VER=/*VER*/'20261207123307';
+const VER=/*VER*/'20261207124421';
 async function checkVer(){if(VER==='dev')return;try{const t=await (await fetch('./?v='+Date.now(),{cache:'no-store'})).text();const m=t.match(/\/\*VER\*\/'(\w+)'/);let cq=0;try{cq=JSON.parse(localStorage.getItem('caseq')||'[]').length}catch(e){}
   if(m&&m[1]!==VER&&!edit&&!touchedSinceVisible&&!pending&&!qN()&&!cq){let n=0;try{n=+sessionStorage.getItem('upd-'+m[1])||0;sessionStorage.setItem('upd-'+m[1],n+1)}catch(e){}if(n<2)location.replace(location.pathname+'?v='+m[1]+(WINP?'&page='+WINP:'')+location.hash)}}catch(e){}}
 checkVer();
