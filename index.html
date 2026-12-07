@@ -746,6 +746,7 @@ function shortName(t){t=String(t);let m;
 function setCat(o,i,c){const items=clone(dayItems(o)),n=parseNote(items[i].note);LEARN[LKEY(items[i].text)]=c;try{localStorage.setItem('catlearn',JSON.stringify(LEARN))}catch(e){}n.cat=c===baseCat(items[i].text)?'':CATN[c];items[i].note=makeNote(n);save([{o,items}]);toast('已改成「'+CATN[c]+'」')}
 
 // 後端 API（Google Apps Script）。金鑰只存在這支手機/電腦，不在程式碼裡
+let ENT0=0;const dblEnter=ev=>{if(ev.isComposing||ev.keyCode===229){ENT0=0;return false}const n=Date.now(),ok=n-ENT0<700;ENT0=ok?0:n;return ok};  // 改卡片：快速按兩下 Enter 才算完成（注音選字按的 Enter 不會直接結束）
 const API='https://script.google.com/macros/s/AKfycbxkTq8peIBj3mjRBetSUJw4mDtBmyNt0WGsFx7RBk9J2EdvEAF89xSWXao5TWIdniwPmA/exec';
 function getKey(){
   const h=location.hash.match(/k=([0-9a-f]+)/);
@@ -1022,7 +1023,7 @@ function bindEditor(){
   const pe=()=>{if(py===null)return;py=null;if(pdy>110)closeEdit();else{ov.style.transition='transform .22s cubic-bezier(.2,.8,.2,1)';ov.style.transform=''}};
   [$('#ovl .grab'),$('#ovl .eh')].forEach(el=>{el.addEventListener('touchstart',ps,{passive:true});el.addEventListener('touchmove',pm,{passive:false});el.addEventListener('touchend',pe)});
   $('#edOk').onclick=finishEdit;
-  const t=$('#edT');t.onkeydown=ev=>{if(ev.key==='Enter'){ev.preventDefault();finishEdit()}};
+  const t=$('#edT');t.onkeydown=ev=>{if(ev.key==='Enter'){ev.preventDefault();if(dblEnter(ev))finishEdit()}};
   const d=$('#edDel');if(d)d.onclick=async()=>{const i=edit.idx,per=edit.per,orig=edit.orig;let k='one';
     if(per){k=await choose('這是多天的行程（'+per+'）',[['one','只刪這天'],['all','整串刪除']]);if(!k)return}
     await slideOutEd();edit=null;$('#ovl').innerHTML='';
@@ -1443,7 +1444,7 @@ function bindDesk(){const el=$('#desk');
     const fit=()=>{const box=ed.parentNode,mx=$('#desk .dk-main').getBoundingClientRect().right-8;box.style.width='0px';const w=Math.min(460,Math.max(box.parentNode.clientWidth-8,ed.scrollWidth+4));box.style.width=w+'px';box.style.transform='';const r=box.getBoundingClientRect();if(r.right>mx)box.style.transform=`translateX(${mx-r.right}px)`};
     fit();ed.oninput=fit;ed.focus();ed.setSelectionRange(ed.value.length,ed.value.length);
     const fin=ok=>{if(done)return;done=true;DINL=null;const t=ed.value.trim();if(ok&&t&&t!==String(d.t).trim())deskRename(d,t);else{renderDesk();setTimeout(flushRender,50)}};
-    ed.onkeydown=ev=>{if(ev.key==='Enter'&&!ev.isComposing){ev.preventDefault();ev.stopPropagation();fin(true)}else if(ev.key==='Escape'){ev.preventDefault();ev.stopPropagation();fin(false)}};
+    ed.onkeydown=ev=>{if(ev.key==='Enter'){ev.preventDefault();ev.stopPropagation();if(dblEnter(ev))fin(true)}else if(ev.key==='Escape'){ev.preventDefault();ev.stopPropagation();fin(false)}};
     ed.onblur=()=>setTimeout(()=>fin(true),0)}
   el.querySelectorAll('.k[data-i]').forEach(k=>{const o=parseK(k.dataset.k),i=+k.dataset.i,it=dayItems(o)[i];
     k.onclick=()=>{if(Date.now()-NOCLICK<350)return;const id=k.dataset.k+'/'+i,now=Date.now();
@@ -2231,7 +2232,7 @@ window.addEventListener('resize',render);
 setDesk();syncNow();go(cur);bdAuto();
 autoReceipt();
 // 自動更新：回到 App 時檢查網站上有沒有新版，有就重新載入
-const VER=/*VER*/'20261201001406';
+const VER=/*VER*/'20261207123307';
 async function checkVer(){if(VER==='dev')return;try{const t=await (await fetch('./?v='+Date.now(),{cache:'no-store'})).text();const m=t.match(/\/\*VER\*\/'(\w+)'/);let cq=0;try{cq=JSON.parse(localStorage.getItem('caseq')||'[]').length}catch(e){}
   if(m&&m[1]!==VER&&!edit&&!touchedSinceVisible&&!pending&&!qN()&&!cq){let n=0;try{n=+sessionStorage.getItem('upd-'+m[1])||0;sessionStorage.setItem('upd-'+m[1],n+1)}catch(e){}if(n<2)location.replace(location.pathname+'?v='+m[1]+(WINP?'&page='+WINP:'')+location.hash)}}catch(e){}}
 checkVer();
