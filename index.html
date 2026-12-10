@@ -664,6 +664,9 @@ body.dragging #desk .k:hover{filter:none;width:auto;min-width:0;overflow:hidden;
 .dk-main{padding:6px}
 .dc{padding:4px 4px 6px}.dc .k{padding:3px 5px;font-size:11.5px}
 .dk-btn.on{background:var(--ink);color:#fff}
+/* 手機鍵盤：iOS 打字時會把整個畫面往上捲，全螢幕表單改成貼著「看得到的範圍」，看起來就不會被推上去 */
+body:not(.desk) .ov,body:not(.desk) .pcs,body:not(.desk) .sheet{top:var(--vvt,0px);bottom:auto;height:var(--vvh,100%)}
+body:not(.desk) .sheet .bx{max-height:100%;overflow-y:auto}
 </style>
 </head>
 <body>
@@ -690,6 +693,7 @@ let cur={y:T.getFullYear(),m:T.getMonth()+1,d:T.getDate()};
 let edit=null;            // 正在編輯的待辦
 let openIdx=-1;           // 展開看詳細的卡片
 let pending=0,SYNCSHOW=false;
+if(window.visualViewport){const vv=visualViewport,rs=document.documentElement.style;let raf=0;const fit=()=>{cancelAnimationFrame(raf);raf=requestAnimationFrame(()=>{rs.setProperty('--vvt',Math.max(0,vv.offsetTop)+'px');rs.setProperty('--vvh',vv.height+'px')})};vv.addEventListener('resize',fit);vv.addEventListener('scroll',fit);fit()}
 // ---- 背景更新不打斷操作：同步回來時若正在點、選單開著，就等放開後再重畫 ----
 let TOUCH=false,NEEDR=false,touchedSinceVisible=false;
 function busyUI(){return TOUCH||!!edit||!!D||(typeof DDRAG!=='undefined'&&(!!DDRAG||!!DADD||!!DINL||(typeof CS!=='undefined'&&CS.busy())))||!!document.querySelector('.sheet,.yr,#ovl .ov')}
@@ -2255,7 +2259,7 @@ window.addEventListener('resize',render);
 setDesk();syncNow();go(cur);bdAuto();
 autoReceipt();
 // 自動更新：回到 App 時檢查網站上有沒有新版，有就重新載入
-const VER=/*VER*/'20261210234739';
+const VER=/*VER*/'20261210235130';
 async function checkVer(){if(VER==='dev')return;try{const t=await (await fetch('./?v='+Date.now(),{cache:'no-store'})).text();const m=t.match(/\/\*VER\*\/'(\w+)'/);let cq=0;try{cq=JSON.parse(localStorage.getItem('caseq')||'[]').length}catch(e){}
   if(m&&m[1]!==VER&&!edit&&!touchedSinceVisible&&!pending&&!qN()&&!cq){let n=0;try{n=+sessionStorage.getItem('upd-'+m[1])||0;sessionStorage.setItem('upd-'+m[1],n+1)}catch(e){}if(n<2)location.replace(location.pathname+'?v='+m[1]+(WINP?'&page='+WINP:'')+location.hash)}}catch(e){}}
 checkVer();
