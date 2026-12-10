@@ -1506,11 +1506,11 @@ function deskDelete(){const t=DHOV||DSEL;if(!t)return;const o=parseK(t.k),it=day
 document.addEventListener('keydown',ev=>{if(!DESK||edit||PK||document.querySelector('.sheet,.yr,#ovl .ov')||/INPUT|TEXTAREA/.test((document.activeElement||{}).tagName||''))return;
   // ⌘C 複製滑鼠指著（或選取）的卡片；⌘V 貼到滑鼠指著的那天（沒指著就貼到選取卡片那天）
   if((ev.metaKey||ev.ctrlKey)&&CS.copyPaste(ev))return;
-  if((ev.metaKey||ev.ctrlKey)&&ev.key.toLowerCase()==='c'){const t=DHOV||DSEL;if(!t)return;const it=dayItems(parseK(t.k))[t.i];if(!it||it.span)return;ev.preventDefault();
+  if((ev.metaKey||ev.ctrlKey)&&ev.key.toLowerCase()==='c'){const ke=ptAt('#desk .dk-main .k[data-i]'),t=ke?{k:ke.dataset.k,i:+ke.dataset.i}:DSEL;if(!t)return;const it=dayItems(parseK(t.k))[t.i];if(!it||it.span)return;ev.preventDefault();
     const n=parseNote(it.note);n.per='';DCLIP={text:it.text,done:false,bg:it.bg||'',fc:it.fc||'',bold:!!it.bold,note:it.virtual?'':makeNote(n)};try{navigator.clipboard.writeText(it.text)}catch(e){}
     const el=$(`#desk .k[data-k="${t.k}"][data-i="${t.i}"]`);if(el)el.animate([{transform:'scale(1)'},{transform:'scale(1.06)'},{transform:'scale(1)'}],{duration:260,easing:'cubic-bezier(.3,1.5,.5,1)'});
     toast(`已複製「${shortName(it.text)}」，滑鼠移到要貼的那天按 ⌘V`);return}
-  if((ev.metaKey||ev.ctrlKey)&&ev.key.toLowerCase()==='v'){if(!DCLIP)return;const k=DHDAY||(DSEL&&DSEL.k);if(!k){toast('把滑鼠移到要貼上的那一天，再按 ⌘V');return}ev.preventDefault();deskPaste(parseK(k));return}
+  if((ev.metaKey||ev.ctrlKey)&&ev.key.toLowerCase()==='v'){if(!DCLIP)return;const de=ptAt('#desk .dk-main [data-day]'),k=(de&&de.dataset.day)||(DSEL&&DSEL.k);if(!k){toast('把滑鼠移到要貼上的那一天，再按 ⌘V');return}ev.preventDefault();deskPaste(parseK(k));return}
   if((ev.metaKey||ev.ctrlKey)&&ev.key.toLowerCase()==='k'){ev.preventDefault();openSearch();return}
   if(!(ev.metaKey||ev.ctrlKey)&&CS.key(ev))return;
   if((ev.metaKey||ev.ctrlKey)&&ev.key.toLowerCase()==='z'){ev.preventDefault();if(LASTUNDO){const u=LASTUNDO;LASTUNDO=null;$('#toast').innerHTML='';u()}return}
@@ -1528,7 +1528,10 @@ document.addEventListener('keydown',ev=>{if(!DESK||edit||PK||document.querySelec
 
 
 // ── 電腦版拖曳：拿起微微傾斜、跟著滑鼠晃、其他卡片讓位、放下回彈、拖到邊緣換頁 ──
-let PDR=null,NOCLICK=0,LCLK={},LCLK0=false,DCLIP=null,DHDAY=null;
+let PDR=null,NOCLICK=0,LCLK={},LCLK0=false,DCLIP=null,DHDAY=null,MXY=null;
+// ⌘C／⌘V 用「按下那一刻滑鼠真的在哪」找卡片／日期：背景同步重畫後，滑過事件會失效、卡片順序也可能變，舊記錄會指到別張或變空
+document.addEventListener('mousemove',e=>{MXY=[e.clientX,e.clientY]},{passive:true,capture:true});
+const ptAt=sel=>{if(!MXY)return null;const e=document.elementFromPoint(MXY[0],MXY[1]);return e&&e.closest(sel)};
 const hitEl=(sel,x,y)=>[...document.querySelectorAll(sel)].find(e=>{const r=e.getBoundingClientRect();return r.width&&x>=r.left&&x<r.right&&y>=r.top&&y<r.bottom});
 document.addEventListener('mousedown',ev=>{if(DESK&&ev.detail>1&&ev.target.closest('#desk')&&!ev.target.closest('input,textarea'))ev.preventDefault()});  // 連點兩下不選字
 // 電腦版：除了輸入框，整頁都不會開始選字（拖曳放開時不會整片反藍）
@@ -2252,7 +2255,7 @@ window.addEventListener('resize',render);
 setDesk();syncNow();go(cur);bdAuto();
 autoReceipt();
 // 自動更新：回到 App 時檢查網站上有沒有新版，有就重新載入
-const VER=/*VER*/'20261207124806';
+const VER=/*VER*/'20261210234548';
 async function checkVer(){if(VER==='dev')return;try{const t=await (await fetch('./?v='+Date.now(),{cache:'no-store'})).text();const m=t.match(/\/\*VER\*\/'(\w+)'/);let cq=0;try{cq=JSON.parse(localStorage.getItem('caseq')||'[]').length}catch(e){}
   if(m&&m[1]!==VER&&!edit&&!touchedSinceVisible&&!pending&&!qN()&&!cq){let n=0;try{n=+sessionStorage.getItem('upd-'+m[1])||0;sessionStorage.setItem('upd-'+m[1],n+1)}catch(e){}if(n<2)location.replace(location.pathname+'?v='+m[1]+(WINP?'&page='+WINP:'')+location.hash)}}catch(e){}}
 checkVer();
