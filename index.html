@@ -19,12 +19,12 @@
 html,body{margin:0;background:var(--bg);color:var(--tx);font:12px/1.45 -apple-system,BlinkMacSystemFont,"PingFang TC","Noto Sans TC",sans-serif;overscroll-behavior:none}
 button{font:inherit;color:inherit;background:none;border:none;padding:0;cursor:pointer}
 input{font:inherit;color:var(--tx);background:transparent;border:none;outline:none;padding:0;margin:0;-webkit-appearance:none;appearance:none;border-radius:0;box-shadow:none}
-#app{max-width:520px;margin:0 auto;padding:calc(env(safe-area-inset-top) + 26px) 20px calc(env(safe-area-inset-bottom) + 80px);min-height:100vh}
+#app{max-width:520px;margin:0 auto;padding:calc(env(safe-area-inset-top) + 26px) 28px calc(env(safe-area-inset-bottom) + 80px);min-height:100vh}
 .top{display:flex;justify-content:space-between;align-items:center;margin:0 2px 10px}
 .mo{font-size:17px;font-weight:600;display:flex;align-items:center;gap:5px}
 .mo i{font-size:16px;color:var(--mu)}
 .top .r{display:flex;gap:14px;align-items:center}.top .r i{font-size:18px;color:var(--mu)}
-.sync{font-size:10.5px;color:var(--mu)}
+.sync{font-size:10.5px;color:var(--mu);position:relative;top:2.3px}  /* 跟左邊月份文字底線對齊 */
 .strip{display:flex;gap:4px;margin-bottom:14px}
 .strip .s{flex:1;text-align:center;padding:7px 0;font-size:9.5px;color:var(--mu);border-radius:10px;background:#FAFAF8}
 .strip .s b{display:block;font-size:13px;font-weight:600;color:var(--tx)}
@@ -135,22 +135,22 @@ input{font:inherit;color:var(--tx);background:transparent;border:none;outline:no
 }
 
 /* 放大觸控範圍（手機好按） */
-html,body{font-size:14px}
-.mo{font-size:19px}.top .r{gap:20px}.top .r i{font-size:22px}.top .r button,.mo{padding:6px 0}
-.strip .s{padding:9px 0;font-size:10.5px}.strip .s b{font-size:15px}
-.dh b{font-size:18px}.dh .w,.dh .mv{font-size:11.5px}.tag{font-size:10.5px;padding:2px 7px}
-.card .row1{height:56px;gap:14px}.card .ck{width:20px;height:20px;border-radius:6px;font-size:11px}
-.card .ckw{padding:16px 10px 16px 2px;margin-left:-4px}
-.card .mt{font-size:11.5px}.card .mt i{font-size:13px}.card .bar{height:24px;width:5px}
+html,body{font-size:13px}
+.mo{font-size:17px}.top .r{gap:18px}.top .r i{font-size:19px}.top .r button,.mo{padding:6px 0}
+.strip .s{padding:7px 0;font-size:9.5px}.strip .s b{font-size:13px}
+.dh b{font-size:15px}.dh .w,.dh .mv{font-size:11.5px}.tag{font-size:10.5px;padding:2px 7px}
+.card .row1{height:42px;gap:10px}.card .ck{width:16px;height:16px;border-radius:5px;font-size:9px}
+.card .ckw{padding:13px 10px 13px 2px;margin-left:-4px}
+.card .mt{font-size:10.5px}.card .mt i{font-size:12px}.card .bar{height:20px;width:4px}
 .card .det{font-size:13px;padding-left:34px}.card .eb{font-size:13px;padding:8px 16px}
-.card.new{height:56px}.card.new input{font-size:14px;height:26px}
+.card.new{height:42px}.card.new input{font-size:13px;height:24px}
 .tools{gap:6px;font-size:20px}.tools button{min-width:40px;min-height:40px;display:inline-flex;align-items:center;justify-content:center}
 .tools .cx,.tools .ok{font-size:14px;min-width:48px}
 .line input{font-size:14px;line-height:30px}.sw span{width:28px;height:28px;border-radius:8px}.sw{gap:12px}
 .chips span{font-size:13px;padding:8px 16px}
 .wheel{height:150px}.wheel .col{height:150px;width:60px}.wheel .col div{height:30px;line-height:30px;font-size:16px}.wheel .colon{line-height:150px}.wheel .hl{top:60px;height:30px}
 .wf{font-size:14px}.wf button{padding:8px 0}
-.fab{width:58px;height:58px;font-size:26px;border-radius:16px}
+.fab{width:48px;height:48px;font-size:22px;border-radius:13px}
 .toast{font-size:14px;padding:12px 18px}
 .mg div{padding:13px 0 8px;font-size:15px}.wk span{font-size:11.5px}.ov .h b{font-size:17px}.ov .h i{font-size:22px}
 .res{padding:14px}.res .dt{font-size:12.5px;width:60px}.sr input{font-size:16px}
@@ -225,7 +225,7 @@ button:active,.strip .s:active,.chips span:active,.sw span:active,.mg div:active
 .mr .tk i{position:absolute;left:0;top:0;bottom:0;border-radius:5px}
 .mr .v{grid-column:2;font-size:12px;color:var(--mu);margin-top:-2px}.mr .v b{color:var(--tx);font-weight:600}
 .mr.now .m{font-weight:600}
-.pend-top{display:flex;align-items:center;gap:8px;margin:18px 2px 8px}.pend-h{display:flex;align-items:center;gap:8px;flex:1;min-width:0;margin:0;font-size:13px;color:var(--mu)}.pend-sub{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.pend-h0{flex:1;font-size:13px;color:var(--mu)}
+.pend-top{display:flex;align-items:center;gap:8px;margin:18px 2px 8px}.pend-h{display:flex;align-items:center;gap:8px;flex:1;min-width:0;margin:0;font-size:13px;color:var(--mu);white-space:nowrap}.pend-sub{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}.pend-h0{flex:1;font-size:13px;color:var(--mu)}
 .pend-add{flex-shrink:0;font-size:13px;color:var(--tx);background:#fff;border-radius:99px;padding:6px 12px;box-shadow:inset 0 0 0 1px #E6E4DF}.pend-add:active{transform:scale(.96)}
 .pend-h b{background:var(--ink);color:#fff;border-radius:9px;padding:1px 7px;font-size:11px;font-weight:600}
 .pend-h i{margin-left:auto;font-size:16px;transition:transform .2s}.pend-h.cl i{transform:rotate(-90deg)}
@@ -2259,7 +2259,7 @@ window.addEventListener('resize',render);
 setDesk();syncNow();go(cur);bdAuto();
 autoReceipt();
 // 自動更新：回到 App 時檢查網站上有沒有新版，有就重新載入
-const VER=/*VER*/'20261210235130';
+const VER=/*VER*/'20261211003814';
 async function checkVer(){if(VER==='dev')return;try{const t=await (await fetch('./?v='+Date.now(),{cache:'no-store'})).text();const m=t.match(/\/\*VER\*\/'(\w+)'/);let cq=0;try{cq=JSON.parse(localStorage.getItem('caseq')||'[]').length}catch(e){}
   if(m&&m[1]!==VER&&!edit&&!touchedSinceVisible&&!pending&&!qN()&&!cq){let n=0;try{n=+sessionStorage.getItem('upd-'+m[1])||0;sessionStorage.setItem('upd-'+m[1],n+1)}catch(e){}if(n<2)location.replace(location.pathname+'?v='+m[1]+(WINP?'&page='+WINP:'')+location.hash)}}catch(e){}}
 checkVer();
