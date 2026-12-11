@@ -693,6 +693,9 @@ let cur={y:T.getFullYear(),m:T.getMonth()+1,d:T.getDate()};
 let edit=null;            // 正在編輯的待辦
 let openIdx=-1;           // 展開看詳細的卡片
 let pending=0,SYNCSHOW=false;
+// 新增案子時自動帶上的固定連結（照客戶）：志祺七七每件都要有「總規範」（使用者 2026-12-11）
+const AUTO_LINKS={'志祺七七':[{l:'總規範',url:'https://claude.ai/artifact/7LiSAo7tLePw8t3Y4nC1hi#cards'}]};
+const autoLinks=(client,base)=>{const a=(AUTO_LINKS[client]||[]).filter(x=>!(base||[]).some(y=>y.url===x.url));return a.length||base?(base||[]).concat(a.map(x=>({...x}))):null};
 if(window.visualViewport){const vv=visualViewport,rs=document.documentElement.style;let raf=0;const fit=()=>{cancelAnimationFrame(raf);raf=requestAnimationFrame(()=>{rs.setProperty('--vvt',Math.max(0,vv.offsetTop)+'px');rs.setProperty('--vvh',vv.height+'px')})};vv.addEventListener('resize',fit);vv.addEventListener('scroll',fit);fit()}
 // ---- 背景更新不打斷操作：同步回來時若正在點、選單開著，就等放開後再重畫 ----
 let TOUCH=false,NEEDR=false,touchedSinceVisible=false;
@@ -2111,8 +2114,8 @@ var CS=(()=>{
     ov.querySelectorAll('[data-due]').forEach(b=>b.onclick=()=>{NC.due=b.dataset.due;drawNC()});
     {const dI=ov.querySelector('input[data-k="due"]');if(dI)dI.addEventListener('focus',()=>{if(document.querySelector('.dpk'))return;const c=datePick(dI,dI,v=>{NC.due=v;drawNC()});dI.addEventListener('blur',()=>setTimeout(c,0),{once:true})})}
     const add=keep=>{const lines=NC.title.split('\n').map(x=>x.trim()).filter(Boolean);if(!lines.length)return;const src=(NC.srcNew||'').trim()||NC.src,sch=normSch(NC.sch).trim(),p=sch?parseSched(sch,today0()):null,nx=p&&p.steps.find(s=>s.kind==='me');
-      const links=NC.link.trim()?[{l:'素材',url:NC.link.trim()}]:null,isNewSrc=!srcAll().includes(src),client=NC.client.trim()||inferClient(src,NC.title.split('\n').find(x=>x.trim())||'')||srcShort(src),due=NC.due||(nx?md(nx.d):''),amt0=NC.amt,t0=today0(),iso=t0.getFullYear()+'-'+String(t0.getMonth()+1).padStart(2,'0')+'-'+String(t0.getDate()).padStart(2,'0');
-      lines.forEach((ti,ix)=>{const cl=NC.client.trim()?client:(inferClient(src,ti)||client);const set={'案源':src,'客戶':cl,'專案':ti,'報價':String(amt0||PRICE(ti)||''),'交期':due,'時程':sch};const tmp='tmp'+Date.now()+'_'+ix;
+      const links0=NC.link.trim()?[{l:'素材',url:NC.link.trim()}]:null,isNewSrc=!srcAll().includes(src),client=NC.client.trim()||inferClient(src,NC.title.split('\n').find(x=>x.trim())||'')||srcShort(src),due=NC.due||(nx?md(nx.d):''),amt0=NC.amt,t0=today0(),iso=t0.getFullYear()+'-'+String(t0.getMonth()+1).padStart(2,'0')+'-'+String(t0.getDate()).padStart(2,'0');
+      lines.forEach((ti,ix)=>{const cl=NC.client.trim()?client:(inferClient(src,ti)||client);const links=autoLinks(cl,links0);const set={'案源':src,'客戶':cl,'專案':ti,'報價':String(amt0||PRICE(ti)||''),'交期':due,'時程':sch};const tmp='tmp'+Date.now()+'_'+ix;
         const dueD=due?(()=>{const m=due.match(/(\d{1,2})\/(\d{1,2})/);return m?new Date(t0.getFullYear(),+m[1]-1,+m[2]):null})():null;
         const o={tab:String(t0.getFullYear()),r:0,id:tmp,intake:t0,mkey:ym(t0),mlabel:t0.getFullYear()+'/'+(t0.getMonth()+1),src,client:cl,title:ti,amt:Number(set['報價'])||0,st:'',links:links?links.map(x=>({...x})):[],due:dueD,dueTxt:due,done:null,doneTxt:'',paid:null,paidTxt:'',file:'',memo:'',mynote:'',up:null,upTxt:'',schText:sch,kind:kindOf(ti)};o.sch=parseSched(sch,t0);ROWS.push(o);FX.flash=tmp;
         const last=ix===lines.length-1;write('caseAdd',{intake:iso,set,links,id:'c'+Date.now().toString(36)+ix+Math.floor(Math.random()*1296).toString(36)},last?(lines.length>1?`已新增 ${lines.length} 件，在待排等你排`:`已新增「${ti}」，在待排等你排`):null,null,tmp).then(()=>{if(sch)syncSchCards(o,'',sch);if(last){syncNow(true);if(isNewSrc&&!keep)cliForm(null)}}).catch(()=>{ROWS=ROWS.filter(x=>x!==o);rerender()})});
@@ -2259,7 +2262,7 @@ window.addEventListener('resize',render);
 setDesk();syncNow();go(cur);bdAuto();
 autoReceipt();
 // 自動更新：回到 App 時檢查網站上有沒有新版，有就重新載入
-const VER=/*VER*/'20261211003814';
+const VER=/*VER*/'20261211205109';
 async function checkVer(){if(VER==='dev')return;try{const t=await (await fetch('./?v='+Date.now(),{cache:'no-store'})).text();const m=t.match(/\/\*VER\*\/'(\w+)'/);let cq=0;try{cq=JSON.parse(localStorage.getItem('caseq')||'[]').length}catch(e){}
   if(m&&m[1]!==VER&&!edit&&!touchedSinceVisible&&!pending&&!qN()&&!cq){let n=0;try{n=+sessionStorage.getItem('upd-'+m[1])||0;sessionStorage.setItem('upd-'+m[1],n+1)}catch(e){}if(n<2)location.replace(location.pathname+'?v='+m[1]+(WINP?'&page='+WINP:'')+location.hash)}}catch(e){}}
 checkVer();
