@@ -2137,7 +2137,7 @@ var CS=(()=>{
   function splitPanel(){return `<div class="cs-split">${filterRow()}${casePage(SPLIT_COLS,true)}</div>`}
   function sumBar(){let s=$('#csSum');if(!s){s=document.createElement('div');s.id='csSum';s.className='cssum hide';document.body.appendChild(s)}const l=[...SEL].map(byId).filter(Boolean),t=l.reduce((a,b)=>a+b.amt,0);
     s.className='cssum'+(l.length>1&&MULTI&&PAGE!=='cal'?'':' hide');s.innerHTML=`<span>已選 <b>${l.length}</b> 件</span><span><small>合計</small> <b>${fmt(t)}</b></span><span><small>已完成</small> ${fmt(l.filter(r=>/^完成/.test(r.st)).reduce((a,b)=>a+b.amt,0))}</span><button data-c>複製金額</button><button data-x>✕</button>`;
-    s.querySelector('[data-c]').onclick=()=>{try{navigator.clipboard.writeText(String(t))}catch(e){}toast('已複製 '+t)};s.querySelector('[data-x]').onclick=()=>{SEL.clear();MULTI=false;rerender()}}
+    s.querySelector('[data-c]').onclick=()=>{try{navigator.clipboard.writeText(fmt(t))}catch(e){}toast('已複製 '+fmt(t))};s.querySelector('[data-x]').onclick=()=>{SEL.clear();MULTI=false;rerender()}}
   // 月曆並排：點案子 → 月曆上同一個案子的卡片標藍
   function highlight(){document.querySelectorAll('#desk .k.cshl').forEach(k=>k.classList.remove('cshl'));if(PAGE!=='split')return;const sel=[...SEL].map(byId).filter(Boolean);if(!sel.length)return;
     document.querySelectorAll('#desk .dk-main .k[data-i]').forEach(k=>{const it=dayItems(parseK(k.dataset.k))[+k.dataset.i];if(!it)return;const c=caseOf(it.text);if(c&&sel.some(o=>o.title.trim()===String(c.title).trim()))k.classList.add('cshl')})}
@@ -2262,7 +2262,7 @@ window.addEventListener('resize',render);
 setDesk();syncNow();go(cur);bdAuto();
 autoReceipt();
 // 自動更新：回到 App 時檢查網站上有沒有新版，有就重新載入
-const VER=/*VER*/'20261211205109';
+const VER=/*VER*/'20261212172535';
 async function checkVer(){if(VER==='dev')return;try{const t=await (await fetch('./?v='+Date.now(),{cache:'no-store'})).text();const m=t.match(/\/\*VER\*\/'(\w+)'/);let cq=0;try{cq=JSON.parse(localStorage.getItem('caseq')||'[]').length}catch(e){}
   if(m&&m[1]!==VER&&!edit&&!touchedSinceVisible&&!pending&&!qN()&&!cq){let n=0;try{n=+sessionStorage.getItem('upd-'+m[1])||0;sessionStorage.setItem('upd-'+m[1],n+1)}catch(e){}if(n<2)location.replace(location.pathname+'?v='+m[1]+(WINP?'&page='+WINP:'')+location.hash)}}catch(e){}}
 checkVer();
