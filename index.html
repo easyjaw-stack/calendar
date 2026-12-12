@@ -610,7 +610,7 @@ s.fin{text-decoration:none;color:#86739A;font-size:11px;display:inline-block}
 .pclr .cc{stroke-dashoffset:107;animation:pcc .5s ease-out forwards;animation-delay:var(--t)}
 .pclr .ck{stroke-dashoffset:26;animation:pck .32s ease-out .42s forwards}
 @keyframes pcc{to{stroke-dashoffset:0}}@keyframes pck{to{stroke-dashoffset:0}}
-.dc.sat,.dw .cl.sat{background:repeating-linear-gradient(135deg,#EEF6EC 0 6px,#DDEBD9 6px 7px)}.dc.sat .k,.dw .cl.sat .k{opacity:.6}.s.sat:not(.on){opacity:.55}
+.dk-main.find .dc.sat,.dk-main.find .dw .cl.sat{background:repeating-linear-gradient(135deg,#EEF6EC 0 6px,#DDEBD9 6px 7px)}
 .dc,.dw .cl{transition:background .15s}
 
 body.desk #desk{max-width:1640px;padding:20px 120px 36px}
@@ -2264,7 +2264,7 @@ window.addEventListener('resize',render);
 setDesk();syncNow();go(cur);bdAuto();
 autoReceipt();
 // 自動更新：回到 App 時檢查網站上有沒有新版，有就重新載入
-const VER=/*VER*/'20261212194610';
+const VER=/*VER*/'20261212194749';
 async function checkVer(){if(VER==='dev')return;try{const t=await (await fetch('./?v='+Date.now(),{cache:'no-store'})).text();const m=t.match(/\/\*VER\*\/'(\w+)'/);let cq=0;try{cq=JSON.parse(localStorage.getItem('caseq')||'[]').length}catch(e){}
   if(m&&m[1]!==VER&&!edit&&!touchedSinceVisible&&!pending&&!qN()&&!cq){let n=0;try{n=+sessionStorage.getItem('upd-'+m[1])||0;sessionStorage.setItem('upd-'+m[1],n+1)}catch(e){}if(n<2)location.replace(location.pathname+'?v='+m[1]+(WINP?'&page='+WINP:'')+location.hash)}}catch(e){}}
 checkVer();
