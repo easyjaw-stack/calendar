@@ -139,11 +139,11 @@ html,body{font-size:13px}
 .mo{font-size:17px}.top .r{gap:18px}.top .r i{font-size:19px}.top .r button,.mo{padding:6px 0}
 .strip .s{padding:7px 0;font-size:9.5px}.strip .s b{font-size:13px}
 .dh b{font-size:15px}.dh .w,.dh .mv{font-size:11.5px}.tag{font-size:10.5px;padding:2px 7px}
-.card .row1{height:42px;gap:10px}.card .ck{width:16px;height:16px;border-radius:5px;font-size:9px}
-.card .ckw{padding:13px 10px 13px 2px;margin-left:-4px}
-.card .mt{font-size:10.5px}.card .mt i{font-size:12px}.card .bar{height:20px;width:4px}
+.card .row1{height:56px;gap:14px}.card .ck{width:20px;height:20px;border-radius:6px;font-size:11px}
+.card .ckw{padding:16px 10px 16px 2px;margin-left:-4px}
+.card .mt{font-size:10.5px}.card .mt i{font-size:12px}.card .bar{height:24px;width:5px}
 .card .det{font-size:13px;padding-left:34px}.card .eb{font-size:13px;padding:8px 16px}
-.card.new{height:42px}.card.new input{font-size:13px;height:24px}
+.card.new{height:56px}.card.new input{font-size:13px;height:24px}
 .tools{gap:6px;font-size:20px}.tools button{min-width:40px;min-height:40px;display:inline-flex;align-items:center;justify-content:center}
 .tools .cx,.tools .ok{font-size:14px;min-width:48px}
 .line input{font-size:14px;line-height:30px}.sw span{width:28px;height:28px;border-radius:8px}.sw{gap:12px}
@@ -672,7 +672,7 @@ body:not(.desk) .sheet .bx{max-height:100%;overflow-y:auto}
 </head>
 <body>
 <div id="app">
-  <div class="top"><button class="mo" id="moBtn"><span id="moTxt"></span></button><div class="r"><span class="sync" id="sync"></span><button id="csBtn" aria-label="案件"><i class="ti ti-briefcase"></i></button><button id="tdBtn" aria-label="月曆"><i class="ti ti-calendar-month"></i></button><button id="inBtn" aria-label="收入"><i class="ti ti-coin"></i></button><button id="srBtn"><i class="ti ti-search"></i></button></div></div>
+  <div class="top"><button class="mo" id="moBtn"><span id="moTxt"></span></button><div class="r"><span class="sync" id="sync"></span><button id="tdBtn" aria-label="月曆"><i class="ti ti-calendar-month"></i></button><button id="csBtn" aria-label="案件"><i class="ti ti-briefcase"></i></button><button id="inBtn" aria-label="收入"><i class="ti ti-coin"></i></button><button id="srBtn"><i class="ti ti-search"></i></button></div></div>
   <div class="strip" id="strip"></div>
   <div id="pull"><i></i><span>往下拉重新整理</span></div>
   <div id="day"><div class="dh" id="dh"></div><div id="list"><div class="skel"></div><div class="skel"></div><div class="skel"></div><div class="skel" style="width:70%"></div></div><div id="pend"></div></div>
@@ -926,7 +926,7 @@ function render(){
   $('#strip').innerHTML=wk.map((o,i)=>`<div class="s ${same(o,cur)?'on':''} ${isToday(o)?'td':''} ${holiday(o)?'hol':''} ${festCls(o)}" data-i="${i}">${WD[new Date(o.y,o.m-1,o.d).getDay()]}<b>${o.d}</b>${perIcon(o)}${!same(o,cur)?festIcon(o,true):''}</div>`).join('');
   $('#strip').querySelectorAll('.s').forEach(s=>s.onclick=()=>{haptic();slideGo(wk[+s.dataset.i])});
   const items=dayItems(cur),h=holiday(cur),undone=items.filter(i=>!i.done&&!i.span).length,real=items.filter(i=>!i.span).length;
-  const pc=menOf(cur);$('#dh').innerHTML=`<b id="dhDate">${cur.m}/${cur.d}</b>${pc?`<span class="tag pdt ${pc.k==='p'?'pr':''}">${DROPI(pc.k,'')}${pc.k==='a'?`經期第 ${pc.n} 天`:'預測經期'}</span>`:''}<span class="w">週${WD[new Date(cur.y,cur.m-1,cur.d).getDay()]}</span>${h?`<span class="tag h">${esc(h)}</span>`:''}${festOf(cur)?`<span class="tag bd" data-bd="${festOf(cur)}" style="--fbg:${FEST[festOf(cur)].bg};--fc:${FEST[festOf(cur)].c}">${festIcon(cur,true)}${FEST[festOf(cur)].n}</span>`:''}${isToday(cur)?'<span class="tag">今天</span>':''}${real&&!undone?'<span class="tag fin">✦ 全部完成</span>':''}${isToday(cur)&&exStreak()>0?`<span class="tag ex"><i class="ti ti-run"></i>運動連續 ${exStreak()} 天</span>`:''}${undone&&!edit?`<button class="mv" id="mvBtn"><i class="ti ti-arrow-forward"></i>未完成移到明天</button>`:''}`;
+  const pc=menOf(cur);$('#dh').innerHTML=`<b id="dhDate">${cur.m}/${cur.d}</b>${pc?`<span class="tag pdt ${pc.k==='p'?'pr':''}">${DROPI(pc.k,'')}</span>`:''}${h?`<span class="tag h">${esc(h)}</span>`:''}${festOf(cur)?`<span class="tag bd" data-bd="${festOf(cur)}" style="--fbg:${FEST[festOf(cur)].bg};--fc:${FEST[festOf(cur)].c}">${festIcon(cur,true)}${FEST[festOf(cur)].n}</span>`:''}${isToday(cur)?'<span class="tag">今天</span>':''}${real&&!undone?'<span class="tag fin">✦ 全部完成</span>':''}${isToday(cur)&&exStreak()>0?`<span class="tag ex"><i class="ti ti-run"></i>運動連續 ${exStreak()} 天</span>`:''}${undone&&!edit?`<button class="mv" id="mvBtn"><i class="ti ti-arrow-forward"></i>未完成移到明天</button>`:''}`;
   const mv=$('#mvBtn');if(mv)mv.onclick=moveUnfinished;
   const dd=$('#dhDate');if(dd)dd.onclick=()=>perMenu({...cur});
   let html=items.map((it,i)=>(i>0&&catOf(it)>=2&&catOf(items[i-1])<2?'<div class="zl"></div>':'')+cardHTML(it,i)).join('');
@@ -2264,7 +2264,7 @@ window.addEventListener('resize',render);
 setDesk();syncNow();go(cur);bdAuto();
 autoReceipt();
 // 自動更新：回到 App 時檢查網站上有沒有新版，有就重新載入
-const VER=/*VER*/'20261212201649';
+const VER=/*VER*/'20261214010104';
 async function checkVer(){if(VER==='dev')return;try{const t=await (await fetch('./?v='+Date.now(),{cache:'no-store'})).text();const m=t.match(/\/\*VER\*\/'(\w+)'/);let cq=0;try{cq=JSON.parse(localStorage.getItem('caseq')||'[]').length}catch(e){}
   if(m&&m[1]!==VER&&!edit&&!touchedSinceVisible&&!pending&&!qN()&&!cq){let n=0;try{n=+sessionStorage.getItem('upd-'+m[1])||0;sessionStorage.setItem('upd-'+m[1],n+1)}catch(e){}if(n<2)location.replace(location.pathname+'?v='+m[1]+(WINP?'&page='+WINP:'')+location.hash)}}catch(e){}}
 checkVer();
