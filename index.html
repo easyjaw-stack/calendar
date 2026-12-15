@@ -668,11 +668,30 @@ body.dragging #desk .k:hover{filter:none;width:auto;min-width:0;overflow:hidden;
 /* 手機鍵盤：iOS 打字時會把整個畫面往上捲，全螢幕表單改成貼著「看得到的範圍」，看起來就不會被推上去 */
 body:not(.desk) .ov,body:not(.desk) .pcs,body:not(.desk) .sheet{top:var(--vvt,0px);bottom:auto;height:var(--vvh,100%)}
 body:not(.desk) .sheet .bx{max-height:100%;overflow-y:auto}
+/* 連結分頁（F2：點整列就複製） */
+.mylk{max-width:460px;margin:0 auto;font-size:13.5px}
+.mylk-s{font-size:12px;color:var(--mu);margin:0 4px 6px}
+.mylk-s em{font-style:normal}body.desk .mylk-s em{display:none}
+.mylk-l{background:#fff;border-radius:14px;padding:4px 0;margin-bottom:18px}
+.mylk-r{display:flex;align-items:center;gap:12px;padding:9px 14px;cursor:pointer;color:inherit;text-decoration:none;-webkit-tap-highlight-color:transparent}
+.mylk-r+.mylk-r{border-top:1px solid #F0EFEB}
+.mylk-r:hover{background:#FAF9F7}.mylk-r:active{background:#F2F1EE}
+.mylk-i{width:32px;height:32px;border-radius:9px;background:#F2F1EE;display:flex;align-items:center;justify-content:center;font-size:17px;color:#55544F;flex:none}
+.mylk-t{flex:1;min-width:0}.mylk-t b{display:block;font-weight:500}
+.mylk-t small{display:block;font-size:11.5px;color:var(--mu);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mylk-h{font-size:11.5px;color:var(--mu);opacity:0;flex:none;white-space:nowrap}
+body.desk .mylk-r:hover .mylk-h{opacity:1}
+.mylk-r.done .mylk-h{opacity:1;color:var(--tx);font-weight:600}
+.mylk-o{width:32px;height:32px;border-radius:9px;display:flex;align-items:center;justify-content:center;font-size:16px;color:var(--mu);flex:none;text-decoration:none}
+/* 上面多了連結鈕：月份固定一行，圖示間距收一點 */
+#moBtn{white-space:nowrap;flex:none}.top .r{gap:12px}.sync{white-space:nowrap}.sync.qwait{white-space:normal}
+body:not(.desk) .mylk-r:not(.done) .mylk-h{display:none}
+.mylk-o:hover{background:#262624;color:#fff}
 </style>
 </head>
 <body>
 <div id="app">
-  <div class="top"><button class="mo" id="moBtn"><span id="moTxt"></span></button><div class="r"><span class="sync" id="sync"></span><button id="tdBtn" aria-label="月曆"><i class="ti ti-calendar-month"></i></button><button id="csBtn" aria-label="案件"><i class="ti ti-briefcase"></i></button><button id="inBtn" aria-label="收入"><i class="ti ti-coin"></i></button><button id="srBtn"><i class="ti ti-search"></i></button></div></div>
+  <div class="top"><button class="mo" id="moBtn"><span id="moTxt"></span></button><div class="r"><span class="sync" id="sync"></span><button id="tdBtn" aria-label="月曆"><i class="ti ti-calendar-month"></i></button><button id="csBtn" aria-label="案件"><i class="ti ti-briefcase"></i></button><button id="inBtn" aria-label="收入"><i class="ti ti-coin"></i></button><button id="lkBtn" aria-label="連結"><i class="ti ti-link"></i></button><button id="srBtn"><i class="ti ti-search"></i></button></div></div>
   <div class="strip" id="strip"></div>
   <div id="pull"><i></i><span>往下拉重新整理</span></div>
   <div id="day"><div class="dh" id="dh"></div><div id="list"><div class="skel"></div><div class="skel"></div><div class="skel"></div><div class="skel" style="width:70%"></div></div><div id="pend"></div></div>
@@ -1413,8 +1432,9 @@ function mineSide(){const hid=m=>DDRAG&&DDRAG.type==='mine'&&DDRAG.m===m;return 
   ${!MINE.length&&!MADD?'<div class="memp">把月曆上的卡片拖到這裡，或按＋新增</div>':''}</div>`}
 let COMPOSING=false;document.addEventListener('compositionstart',()=>{COMPOSING=true},true);document.addEventListener('compositionend',()=>{COMPOSING=false},true);
 function renderDesk(){if(!DESK)return;if(COMPOSING&&!renderDesk._cz){renderDesk._cz=setTimeout(()=>{renderDesk._cz=null;renderDesk()},400);return}if(COMPOSING)return;const el=$('#desk'),pv=$('#dkInp')?$('#dkInp').value:null;PEND.sort((a,b)=>dueKey(a.due)-dueKey(b.due));
-  const tabs=`<div class="pgbar"><div class="pg">${WINP?`<span class="on">${PGN[PAGE]||''}</span>`:[['cal','月曆'],['case','案件'],['cli','客戶'],['set','結算'],['cash','現金流'],['fx','花費']].map(x=>`<span data-pg="${x[0]}" class="${PAGE===x[0]?'on':''}">${x[1]}</span>`).join('')}</div><div class="pwin">${WINP?'<button class="pgw" id="pgMerge" title="關掉這個視窗，回到主視窗"><i class="ti ti-arrows-minimize"></i>合併回主視窗</button>':'<button class="pgw" id="pgPop" title="把一頁拉成獨立視窗，可以跟主視窗並排擺"><i class="ti ti-external-link"></i>開新視窗</button>'}</div>${PAGE!=='cal'&&PAGE!=='split'?CS.tools():''}</div>`;
+  const tabs=`<div class="pgbar"><div class="pg">${WINP?`<span class="on">${PGN[PAGE]||''}</span>`:[['cal','月曆'],['case','案件'],['cli','客戶'],['set','結算'],['cash','現金流'],['fx','花費'],['link','連結']].map(x=>`<span data-pg="${x[0]}" class="${PAGE===x[0]?'on':''}">${x[1]}</span>`).join('')}</div><div class="pwin">${WINP?'<button class="pgw" id="pgMerge" title="關掉這個視窗，回到主視窗"><i class="ti ti-arrows-minimize"></i>合併回主視窗</button>':'<button class="pgw" id="pgPop" title="把一頁拉成獨立視窗，可以跟主視窗並排擺"><i class="ti ti-external-link"></i>開新視窗</button>'}</div>${PAGE!=='cal'&&PAGE!=='split'&&PAGE!=='link'?CS.tools():''}</div>`;
   el.classList.toggle('wide',PAGE!=='cal');
+  if(PAGE==='link'){el.innerHTML=tabs+myLinksHTML();bindPg(el);bindMyLinks(el);return}
   if(PAGE!=='cal'&&PAGE!=='split'){const sy=scrollY;el.innerHTML=tabs+`<div class="cspage">${CS.page(PAGE)}</div>`;bindPg(el);CS.bind(el);if(!CS.has())CS.load();scrollTo(0,sy);return}
   el.innerHTML=tabs+`<div class="dk-top"><div class="nav"><button id="dkPv" title="上一頁"><i class="ti ti-chevron-left"></i></button><button id="dkNx" title="下一頁"><i class="ti ti-chevron-right"></i></button></div><h1>${deskTitle()}</h1>${DV==='day'&&menOf(DREF)?(p=>`<span class="tag pdt ${p.k==='p'?'pr':''}">${DROPI(p.k,'')}${p.k==='a'?`經期第 ${p.n} 天`:'預測經期'}</span>`)(menOf(DREF)):''}<button class="dk-btn" id="dkTd">今天</button><div class="dk-seg">${[['month','月'],['week','週'],['day','天']].map(v=>`<button data-v="${v[0]}" class="${DV===v[0]?'on':''}">${v[1]}</button>`).join('')}</div>${DV!=='day'?`<button class="dk-btn ${DFIND?'fon':''}" id="dkFind" title="標出可以排剪片的日子（F）">${DFIND?'✓ 找空檔中':'找空檔'}</button>${DFIND?`<span class="dk-fl">可排剪片 ${deskDays().filter(o=>(DV!=='month'||o.m===DREF.m)&&freeDay(o)).length} 天</span>`:''}`:''}<span class="dk-sp"></span><button class="dk-btn ${sideOn()?'on':''}" id="dkPd" title="打開／收起待排">待排${PEND.length?' '+PEND.length:''}</button><span class="sync" id="dkSync">${pending?'儲存中…':''}</span><button class="dk-ic" id="dkRf" title="重新同步"><i class="ti ti-refresh"></i></button><button class="dk-ic" id="dkSr" title="搜尋"><i class="ti ti-search"></i></button><button class="dk-ic" id="dkIn" title="收入"><i class="ti ti-coin"></i></button><button class="dk-add" id="dkAdd"><i class="ti ti-plus"></i>新增</button></div><div class="dk-body ${PAGE==='split'?'split':''}"><div class="dk-main ${DFIND&&DV!=='day'?'find':''}">${DV==='month'?deskMonth():DV==='week'?deskWeek():deskDay()}</div>${PAGE==='split'?CS.splitPanel():sideOn()?deskSide():''}</div>`;
   bindDesk();bindPg(el);if(PAGE==='split'){const sp=el.querySelector('.cs-split');if(sp)CS.bind(sp);if(!CS.has())CS.load()}const inp=$('#dkInp');if(inp){if(pv!==null)inp.value=pv;inp.focus()}deskFx()}
@@ -1516,6 +1536,7 @@ function deskDelete(){const t=DHOV||DSEL;if(!t)return;const o=parseK(t.k),it=day
   else{const el=$(`#desk .k[data-k="${t.k}"][data-i="${t.i}"]`);DSEL=null;DHOV=null;deskVanish(el).then(()=>{cur=o;removeAt(t.i)});return}DSEL=null;DHOV=null}
 document.addEventListener('keydown',ev=>{if(!DESK||edit||PK||document.querySelector('.sheet,.yr,#ovl .ov')||/INPUT|TEXTAREA/.test((document.activeElement||{}).tagName||''))return;
   // ⌘C 複製滑鼠指著（或選取）的卡片；⌘V 貼到滑鼠指著的那天（沒指著就貼到選取卡片那天）
+  if(PAGE==='link'&&!((ev.metaKey||ev.ctrlKey)&&ev.key.toLowerCase()==='k'))return;
   if((ev.metaKey||ev.ctrlKey)&&CS.copyPaste(ev))return;
   if((ev.metaKey||ev.ctrlKey)&&ev.key.toLowerCase()==='c'){const ke=ptAt('#desk .dk-main .k[data-i]'),t=ke?{k:ke.dataset.k,i:+ke.dataset.i}:DSEL;if(!t)return;const it=dayItems(parseK(t.k))[t.i];if(!it||it.span)return;ev.preventDefault();
     const n=parseNote(it.note);n.per='';DCLIP={text:it.text,done:false,bg:it.bg||'',fc:it.fc||'',bold:!!it.bold,note:it.virtual?'':makeNote(n)};try{navigator.clipboard.writeText(it.text)}catch(e){}
@@ -1621,7 +1642,24 @@ var PAGE='cal';try{PAGE=localStorage.getItem('deskPage')||'cal'}catch(e){}
 // 分開視窗：網址帶 ?page=case 的是拉出來的小視窗，只顯示那一頁，不改主視窗記住的頁籤
 const WINP=new URLSearchParams(location.search).get('page');if(WINP)PAGE=WINP;if(PAGE==='split')PAGE='case';
 function savePage(p){if(WINP)return;try{localStorage.setItem('deskPage',p)}catch(e){}}
-const PGN={cal:'月曆',case:'案件',cli:'客戶',set:'結算',cash:'現金流',fx:'花費'};
+const PGN={cal:'月曆',case:'案件',cli:'客戶',set:'結算',cash:'現金流',fx:'花費',link:'連結'};
+// 連結分頁：要加、改、刪連結改這裡就好（copy＝按下去複製的內容，url＝右邊箭頭開啟的網址）
+const MYLINKS=[
+  ['ti-world','作品集網址','zhaochenxin-editor.netlify.app','https://zhaochenxin-editor.netlify.app/'],
+  ['ti-message-circle','LINE','line.me/ti/p/6Cres4_N0O','https://line.me/ti/p/6Cres4_N0O'],
+  ['ti-mail','Email','easyjaw@gmail.com','mailto:easyjaw@gmail.com','easyjaw@gmail.com'],
+  ['ti-brand-instagram','Instagram','@zhao.cx_','https://www.instagram.com/zhao.cx_/']];
+const MYTOOLS=[
+  ['ti-plus','新增作品','登記要上架的影片','https://claude.ai/artifact/HWwK6bW1tnzoH4trbi6uFT'],
+  ['ti-cloud-upload','部署作品集','Netlify 後台','https://app.netlify.com/projects/zhaochenxin-editor/deploys']];
+function myLinksHTML(){const face=x=>`<span class="mylk-i"><i class="ti ${x[0]}"></i></span><span class="mylk-t"><b>${x[1]}</b><small>${x[2]}</small></span>`,arrow='<i class="ti ti-arrow-up-right"></i>';
+  return `<div class="mylk"><div class="mylk-s">貼給別人看<em>　點一下就複製</em></div><div class="mylk-l">${MYLINKS.map(x=>`<div class="mylk-r" role="button" tabindex="0" data-cp="${x[4]||x[3]}">${face(x)}<span class="mylk-h">點一下複製</span><a class="mylk-o" href="${x[3]}" target="_blank" rel="noopener" title="開啟" aria-label="開啟${x[1]}">${arrow}</a></div>`).join('')}</div><div class="mylk-s">只有我用</div><div class="mylk-l">${MYTOOLS.map(x=>`<a class="mylk-r" href="${x[3]}" target="_blank" rel="noopener">${face(x)}<span class="mylk-o">${arrow}</span></a>`).join('')}</div></div>`}
+function myCopy(t){const old=()=>{const a=document.createElement('textarea');a.value=t;document.body.appendChild(a);a.select();let ok=false;try{ok=document.execCommand('copy')}catch(e){}a.remove();return ok?Promise.resolve():Promise.reject()};return navigator.clipboard?navigator.clipboard.writeText(t).catch(old):old()}
+function bindMyLinks(el){el.querySelectorAll('[data-cp]').forEach(r=>{const go=()=>myCopy(r.dataset.cp).then(()=>{const h=r.querySelector('.mylk-h');r.classList.add('done');h.textContent='已複製';clearTimeout(r._t);r._t=setTimeout(()=>{r.classList.remove('done');h.textContent='點一下複製'},1400)},()=>toast('複製失敗，請按右邊箭頭打開再複製'));
+  r.onclick=e=>{if(!e.target.closest('a'))go()};r.onkeydown=e=>{if((e.key==='Enter'||e.key===' ')&&e.target===r){e.preventDefault();go()}}})}
+function openMyLinks(){let el=$('#pln');if(!el){el=document.createElement('div');el.id='pln';el.className='pcs';document.body.appendChild(el)}
+  el.innerHTML=`<div class="pch"><button id="lkBk"><i class="ti ti-chevron-left"></i>月曆</button><b>連結</b><span></span></div><div class="pcb">${myLinksHTML()}</div>`;el.classList.add('on');document.body.style.overflow='hidden';
+  $('#lkBk').onclick=()=>{el.classList.remove('on');document.body.style.overflow=''};bindMyLinks(el)}
 function popOut(p){const w=window.open(location.pathname+'?page='+p,'calapp-'+p,'popup,width='+Math.max(760,Math.min(1280,screen.availWidth*0.55|0))+',height='+(screen.availHeight-60));if(!w){toast('瀏覽器擋住了新視窗，請允許這個網站開彈出視窗');return}
   if(PAGE===p){PAGE=p==='cal'?'case':'cal';savePage(PAGE);renderDesk()}}  // 主視窗換到另一頁，兩邊不會重複
 // 兩個視窗互相通知：一邊存好了，另一邊就重新讀，畫面跟著更新
@@ -1971,7 +2009,7 @@ var CS=(()=>{
       try{await addCalCard(o,`${s.p} 今天扣款 ${fmt(s.amt)}`)}catch(e){}}}
   // ---------- 詳細面板 ----------
   const byId=id=>ROWS.find(r=>r.id===id);
-  function drawer(){let d=$('#csDrw');if(!d){d=document.createElement('div');d.id='csDrw';d.className='csdrw';document.body.appendChild(d)}const o=PAGE!=='cal'?byId(OPEN):null;d.classList.toggle('on',!!o);if(!o)return;const n=nextMe(o);
+  function drawer(){let d=$('#csDrw');if(!d){d=document.createElement('div');d.id='csDrw';d.className='csdrw';document.body.appendChild(d)}const o=PAGE!=='cal'&&PAGE!=='link'?byId(OPEN):null;d.classList.toggle('on',!!o);if(!o)return;const n=nextMe(o);
     const f=(lab,k,v)=>`<span>${lab}</span><div class="ed" data-df="${k}">${esc(v)||'<span class="mu">—</span>'}</div>`;
     d.innerHTML=`<div class="dhd"><h3 class="ed" data-df="專案">${esc(o.title)}</h3><span class="x" data-x>✕</span></div><div class="sub"><i class="dot" style="background:${srcColor(o.src)}"></i> ${esc(o.src)}・${esc(o.client)}・${esc(o.mlabel)} 進來</div>
      <div class="fl">${f('案源','案源',o.src)}${f('客戶','客戶',o.client)}<span>類型</span><div><span class="tagx" data-kind style="cursor:pointer">${esc(o.kind)} ▾</span></div>${f('報價','報價',o.amt?fmt(o.amt):'')}<span>進度</span><div><span class="st ${ST[o.st]||'s-none'}" data-stp="${o.id}">${esc(o.st||'未開始')}</span></div>${f('交期','交期',dueOf(o))}${f('上片日','上片日',upOf(o))}${f('完成日','完成日',o.doneTxt)}${f('收款日','收款日',o.paidTxt)}${cloudOn(o)||o.file?`<span>檔案</span><div><span class="st ${FILE_CLS[o.file]||'s-none'}" data-fpick style="cursor:pointer">${esc(o.file||'未設定')} ▾</span></div>`:''}${f('備註','備註',o.memo)}${f('我的備註','我的備註',o.mynote)}</div>
@@ -2260,13 +2298,14 @@ $('#fab').onclick=()=>{haptic();openEdit(-1)};
 $('#moBtn').onclick=()=>slideGo({y:T.getFullYear(),m:T.getMonth()+1,d:T.getDate()});
 $('#srBtn').onclick=openSearch;
 $('#inBtn').onclick=openIncome;
+$('#lkBtn').onclick=openMyLinks;
 $('#tdBtn').onclick=()=>openPicker('jump');
 $('#csBtn').onclick=()=>CS.phoneOpen();
 window.addEventListener('resize',render);
 setDesk();syncNow();go(cur);bdAuto();
 autoReceipt();
 // 自動更新：回到 App 時檢查網站上有沒有新版，有就重新載入
-const VER=/*VER*/'20261214224530';
+const VER=/*VER*/'20261215135821';
 async function checkVer(){if(VER==='dev')return;try{const t=await (await fetch('./?v='+Date.now(),{cache:'no-store'})).text();const m=t.match(/\/\*VER\*\/'(\w+)'/);let cq=0;try{cq=JSON.parse(localStorage.getItem('caseq')||'[]').length}catch(e){}
   if(m&&m[1]!==VER&&!edit&&!touchedSinceVisible&&!pending&&!qN()&&!cq){let n=0;try{n=+sessionStorage.getItem('upd-'+m[1])||0;sessionStorage.setItem('upd-'+m[1],n+1)}catch(e){}if(n<2)location.replace(location.pathname+'?v='+m[1]+(WINP?'&page='+WINP:'')+location.hash)}}catch(e){}}
 checkVer();
