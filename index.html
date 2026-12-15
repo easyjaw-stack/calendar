@@ -1652,8 +1652,7 @@ const MYLINKS=[
   ['ti-mail','Email','easyjaw@gmail.com','mailto:easyjaw@gmail.com','easyjaw@gmail.com'],
   ['ti-brand-instagram','Instagram','@zhao.cx_','https://www.instagram.com/zhao.cx_/']];
 const MYTOOLS=[
-  ['ti-plus','新增作品','登記要上架的影片','https://claude.ai/artifact/HWwK6bW1tnzoH4trbi6uFT'],
-  ['ti-list','作品集管理','拖曳排序、改標題和標籤','https://claude.ai/artifact/DEQkV9QJa5cj6sv65gkuNg'],
+  ['ti-list','作品集後台','新增作品、拖曳排序、改標題','https://claude.ai/artifact/DEQkV9QJa5cj6sv65gkuNg'],
   ['ti-cloud-upload','部署作品集','Netlify 後台','https://app.netlify.com/projects/zhaochenxin-editor/deploys']];
 function myLinksHTML(){const face=x=>`<span class="mylk-i"><i class="ti ${x[0]}"></i></span><span class="mylk-t"><b>${x[1]}</b><small>${x[2]}</small></span>`,arrow='<i class="ti ti-arrow-up-right"></i>';
   return `<div class="mylk"><div class="mylk-s">貼給別人看<em>　點一下就複製</em></div><div class="mylk-l">${MYLINKS.map(x=>`<div class="mylk-r" role="button" tabindex="0" data-cp="${x[4]||x[3]}">${face(x)}<span class="mylk-h">點一下複製</span><a class="mylk-o" href="${x[3]}" target="_blank" rel="noopener" title="開啟" aria-label="開啟${x[1]}">${arrow}</a></div>`).join('')}</div><div class="mylk-s">只有我用</div><div class="mylk-l">${MYTOOLS.map(x=>`<a class="mylk-r" href="${x[3]}" target="_blank" rel="noopener">${face(x)}<span class="mylk-o">${arrow}</span></a>`).join('')}</div></div>`}
@@ -2308,7 +2307,7 @@ window.addEventListener('resize',render);
 setDesk();syncNow();go(cur);bdAuto();
 autoReceipt();
 // 自動更新：回到 App 時檢查網站上有沒有新版，有就重新載入
-const VER=/*VER*/'20261215144656';
+const VER=/*VER*/'20261215145155';
 async function checkVer(){if(VER==='dev')return;try{const t=await (await fetch('./?v='+Date.now(),{cache:'no-store'})).text();const m=t.match(/\/\*VER\*\/'(\w+)'/);let cq=0;try{cq=JSON.parse(localStorage.getItem('caseq')||'[]').length}catch(e){}
   if(m&&m[1]!==VER&&!edit&&!touchedSinceVisible&&!pending&&!qN()&&!cq){let n=0;try{n=+sessionStorage.getItem('upd-'+m[1])||0;sessionStorage.setItem('upd-'+m[1],n+1)}catch(e){}if(n<2)location.replace(location.pathname+'?v='+m[1]+(WINP?'&page='+WINP:'')+location.hash)}}catch(e){}}
 checkVer();
