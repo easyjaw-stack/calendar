@@ -1646,6 +1646,8 @@ const PGN={cal:'月曆',case:'案件',cli:'客戶',set:'結算',cash:'現金流'
 // 連結分頁：要加、改、刪連結改這裡就好（copy＝按下去複製的內容，url＝右邊箭頭開啟的網址）
 const MYLINKS=[
   ['ti-world','作品集網址','zhaochenxin-editor.netlify.app','https://zhaochenxin-editor.netlify.app/'],
+  ['ti-file-text','履歷：剪輯師','PDF（Google 雲端）','https://drive.google.com/file/d/1_RlHxecFuwK6pGH321JkUkY1qK4wGK2D/view?usp=drivesdk'],
+  ['ti-file-text','履歷：頻道剪輯暨專案執行','PDF（Google 雲端）','https://drive.google.com/file/d/1NbORsTUpoGSUSwhH1EEK8FWeyzqMQCcr/view?usp=drivesdk'],
   ['ti-message-circle','LINE','line.me/ti/p/6Cres4_N0O','https://line.me/ti/p/6Cres4_N0O'],
   ['ti-mail','Email','easyjaw@gmail.com','mailto:easyjaw@gmail.com','easyjaw@gmail.com'],
   ['ti-brand-instagram','Instagram','@zhao.cx_','https://www.instagram.com/zhao.cx_/']];
@@ -2305,7 +2307,7 @@ window.addEventListener('resize',render);
 setDesk();syncNow();go(cur);bdAuto();
 autoReceipt();
 // 自動更新：回到 App 時檢查網站上有沒有新版，有就重新載入
-const VER=/*VER*/'20261215141041';
+const VER=/*VER*/'20261215141602';
 async function checkVer(){if(VER==='dev')return;try{const t=await (await fetch('./?v='+Date.now(),{cache:'no-store'})).text();const m=t.match(/\/\*VER\*\/'(\w+)'/);let cq=0;try{cq=JSON.parse(localStorage.getItem('caseq')||'[]').length}catch(e){}
   if(m&&m[1]!==VER&&!edit&&!touchedSinceVisible&&!pending&&!qN()&&!cq){let n=0;try{n=+sessionStorage.getItem('upd-'+m[1])||0;sessionStorage.setItem('upd-'+m[1],n+1)}catch(e){}if(n<2)location.replace(location.pathname+'?v='+m[1]+(WINP?'&page='+WINP:'')+location.hash)}}catch(e){}}
 checkVer();
