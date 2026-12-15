@@ -6,12 +6,12 @@
   "theme_color": "#F2F1EE",
   "icons": [
     {
-      "src": "icon-512.png",
+      "src": "icon-512.png?v=l1",
       "sizes": "512x512",
       "type": "image/png"
     },
     {
-      "src": "apple-touch-icon.png",
+      "src": "apple-touch-icon.png?v=l1",
       "sizes": "180x180",
       "type": "image/png"
     }
