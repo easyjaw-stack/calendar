@@ -1865,14 +1865,14 @@ var CS=(()=>{
   const isMain=r=>{const rest=String(r.title).replace(/^.*】/,'').trim();return !rest||(/youtube|正片|長片/i.test(rest)&&!/\bAP\b|短影音|shorts/i.test(rest))};
   // 算付款用的日子：一般＝自己的完成日；同一集的＝正片的完成日（正片還沒完成＝null，先不算進哪一期）
   const payBase=r=>{const k=grpKey(r);if(k){const main=ROWS.find(x=>x!==r&&grpKey(x)===k&&isMain(x))||(isMain(r)?r:null);if(main)return main===r?(r.done||null):(/^完成/.test(main.st)?(main.done||null):null)}return r.done||r.due||null};
-  const ruleTxt=r=>!r?'':r.k==='月底加天數'&&(+r.n)%30===0?`月結 ${r.n} 天（月底結算，${(+r.n)/30} 個月後的月底入帳）`:r.def?'還沒設定，先預測：月底結帳、次月付款':r.k==='次月'?`次月 ${r.n} 號`:r.k==='月底加天數'?`月底＋${r.n} 天`:r.k==='月底後'?`月底後 ${r.n} 天入帳（照實際天數算）`:r.k;
+  const ruleTxt=r=>!r?'':r.k==='月底加天數'&&(+r.n)%30===0?`月結 ${r.n} 天（月底結算，${(+r.n)/30} 個月後的月底入帳）`:r.def?'還沒設定，先預測：月底結帳、次月付款':r.k==='次月'?`次月 ${r.n} 號`:r.k==='月底加天數'?`月底＋${r.n} 天`:r.k==='月底後'?`月底後 ${r.n} 天`:r.k;
   const clients=()=>(D&&D.clients||[]).map(c=>{const toks=c.name.split(/[\s\/／|｜、,，]+/).filter(w=>w.length>=2);const key=srcAll().find(k=>c.name.includes(k)||k.includes(c.name))||srcAll().find(k=>toks.some(w=>k.includes(w)))||c.name;return {...c,key,rule:rules()[key]}});
   const stats=k=>{const l=ROWS.filter(r=>r.src===k),y=new Date().getFullYear();return {n:l.length,ny:l.filter(r=>r.intake&&r.intake.getFullYear()===y).length,got:l.filter(r=>r.st==='完成').reduce((a,b)=>a+b.amt,0),un:l.filter(unpaid).reduce((a,b)=>a+b.amt,0),act:l.filter(active).length}};
   function cliPage(){if(!D)return '<div class="cpanel emp">讀取中…</div>';const C=clients();
-    if(!CLI)return `<div class="cgrid">${C.map(c=>{const s=stats(c.key);return `<div class="ccard" data-c="${esc(c.key)}"><h4><i class="dot" style="background:${srcColor(c.key)}"></i>${esc(c.name)}</h4><div class="kv"><span>收款</span><div>${esc(c.pay||'—')}${c.rule?`<span class="mu">（${esc(ruleTxt(c.rule))}）</span>`:''}</div><span>備註</span><div>${c.tags.map(t=>`<span class="tagx">${esc(t)}</span>`).join('')||'—'}</div></div><div class="stat"><div><b>${s.n}</b>總件數</div><div><b>${s.ny}</b>今年件數</div><div><b>${fmt(s.got)}</b>總收款</div></div></div>`}).join('')}<div class="ccard addc" data-newcli>＋ 新增客戶</div></div>`;
+    if(!CLI)return `<div class="cgrid">${C.map(c=>{const s=stats(c.key);return `<div class="ccard" data-c="${esc(c.key)}"><h4><i class="dot" style="background:${srcColor(c.key)}"></i>${esc(c.name)}</h4><div class="kv"><span>收款</span><div>${esc(c.pay||'—')}${c.rule&&ruleTxt(c.rule)!==String(c.pay||'').trim()?`<span class="mu">（${esc(ruleTxt(c.rule))}）</span>`:''}</div><span>備註</span><div>${c.tags.map(t=>`<span class="tagx">${esc(t)}</span>`).join('')||'—'}</div></div><div class="stat"><div><b>${s.n}</b>總件數</div><div><b>${s.ny}</b>今年件數</div><div><b>${fmt(s.got)}</b>總收款</div></div></div>`}).join('')}<div class="ccard addc" data-newcli>＋ 新增客戶</div></div>`;
     const c=C.find(x=>x.key===CLI);if(!c){CLI=null;return cliPage()}const s=stats(c.key);
     return `<button class="back" data-back>‹ 全部客戶</button><div class="cpanel det"><h3><i class="dot" style="background:${srcColor(c.key)}"></i>${esc(c.name)}<span class="sp"></span><button class="btn2" data-editcli>編輯客戶資料</button></h3>
-      <div class="fl"><span>收款日</span><div>${esc(c.pay||'—')}${c.rule?`　<span class="mu">結算用：${esc(ruleTxt(c.rule))}</span>`:''}</div><span>備註</span><div>${c.tags.map(t=>`<span class="tagx">${esc(t)}</span>`).join('')||'—'}</div><span>總件數</span><div>${s.n} 件（今年 ${s.ny} 件）</div><span>總收款</span><div>${fmt(s.got)}${s.un?`　<span style="color:#8A5A12">還沒收 ${fmt(s.un)}</span>`:''}</div></div>${stmt(c.key)}</div>`}
+      <div class="fl"><span>收款日</span><div>${esc(c.pay||'—')}${c.rule&&ruleTxt(c.rule)!==String(c.pay||'').trim()?`　<span class="mu">結算用：${esc(ruleTxt(c.rule))}</span>`:''}</div><span>備註</span><div>${c.tags.map(t=>`<span class="tagx">${esc(t)}</span>`).join('')||'—'}</div><span>總件數</span><div>${s.n} 件（今年 ${s.ny} 件）</div><span>總收款</span><div>${fmt(s.got)}${s.un?`　<span style="color:#8A5A12">還沒收 ${fmt(s.un)}</span>`:''}</div></div>${stmt(c.key)}</div>`}
   // 同一個案源有好幾個人發案（例如 High咖／品妤／兩人）：對帳單可以切人
   const people=k=>{const c={};ROWS.filter(r=>r.src===k).forEach(r=>{if(r.client)c[r.client]=(c[r.client]||0)+1});return Object.keys(c).sort((a,b)=>c[b]-c[a])};
   function stmt(k){const ppl=people(k);if(!ppl.includes(SP))SP='全部';const all=ROWS.filter(r=>r.src===k&&r.st!=='取消'&&(SP==='全部'||r.client===SP));const ms=months(all).map(x=>x[0]);if(SM!=='all'&&!ms.includes(+SM))SM='all';const pick=SM==='all'?all:all.filter(r=>r.mkey===+SM),tot=pick.reduce((a,b)=>a+b.amt,0);
@@ -2308,7 +2308,7 @@ window.addEventListener('resize',render);
 setDesk();syncNow();go(cur);bdAuto();
 autoReceipt();
 // 自動更新：回到 App 時檢查網站上有沒有新版，有就重新載入
-const VER=/*VER*/'20261217133956';
+const VER=/*VER*/'20261217140710';
 async function checkVer(){if(VER==='dev')return;try{const t=await (await fetch('./?v='+Date.now(),{cache:'no-store'})).text();const m=t.match(/\/\*VER\*\/'(\w+)'/);let cq=0;try{cq=JSON.parse(localStorage.getItem('caseq')||'[]').length}catch(e){}
   if(m&&m[1]!==VER&&!edit&&!touchedSinceVisible&&!pending&&!qN()&&!cq){let n=0;try{n=+sessionStorage.getItem('upd-'+m[1])||0;sessionStorage.setItem('upd-'+m[1],n+1)}catch(e){}if(n<2)location.replace(location.pathname+'?v='+m[1]+(WINP?'&page='+WINP:'')+location.hash)}}catch(e){}}
 checkVer();
