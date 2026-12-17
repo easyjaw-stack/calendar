@@ -1858,14 +1858,14 @@ var CS=(()=>{
   const rules=()=>{const o={};(D&&D.rules||[]).forEach(r=>o[r.src]=/次月|月底|完成後/.test(r.k||'')?r:{...r,...DEF_RULE});srcAll().forEach(k=>{if(!o[k])o[k]={src:k,...DEF_RULE}});return o};
   // 預計入帳日：照完成日跟付款規則算。「月底加 60 天」這種整月的＝月底結算、兩個月後的月底入帳（10 月完成 → 12/31）
   const payDateOf=(d,ru)=>{if(!d||!ru)return null;const y=d.getFullYear(),m=d.getMonth();if(ru.def)return new Date(y,m+2,0);if(ru.k==='次月')return new Date(y,m+1,+ru.n||1);
-    if(ru.k==='月底加天數'){const n=+ru.n||0;return n%30===0?new Date(y,m+1+n/30,0):new Date(+new Date(y,m+1,0)+n*864e5)}if(ru.k==='完成後')return new Date(d);return null};
+    if(ru.k==='月底加天數'){const n=+ru.n||0;return n%30===0?new Date(y,m+1+n/30,0):new Date(+new Date(y,m+1,0)+n*864e5)}if(ru.k==='月底後')return new Date(+new Date(y,m+1,0)+(+ru.n||0)*864e5);if(ru.k==='完成後')return new Date(d);return null};
   // 簡訊設計（志祺七七）：同一集＝【名稱】正片＋AP＋短影音，付款看「正片」的完成日（正片完成後次月一起付）
   const GRP_SRC=['簡訊設計'];
   const grpKey=r=>{if(!GRP_SRC.includes(r.src))return null;const m=String(r.title).match(/【([^】]+)】/);return m?m[1].trim():null};
   const isMain=r=>{const rest=String(r.title).replace(/^.*】/,'').trim();return !rest||(/youtube|正片|長片/i.test(rest)&&!/\bAP\b|短影音|shorts/i.test(rest))};
   // 算付款用的日子：一般＝自己的完成日；同一集的＝正片的完成日（正片還沒完成＝null，先不算進哪一期）
   const payBase=r=>{const k=grpKey(r);if(k){const main=ROWS.find(x=>x!==r&&grpKey(x)===k&&isMain(x))||(isMain(r)?r:null);if(main)return main===r?(r.done||null):(/^完成/.test(main.st)?(main.done||null):null)}return r.done||r.due||null};
-  const ruleTxt=r=>!r?'':r.k==='月底加天數'&&(+r.n)%30===0?`月結 ${r.n} 天（月底結算，${(+r.n)/30} 個月後的月底入帳）`:r.def?'還沒設定，先預測：月底結帳、次月付款':r.k==='次月'?`次月 ${r.n} 號`:r.k==='月底加天數'?`月底＋${r.n} 天`:r.k;
+  const ruleTxt=r=>!r?'':r.k==='月底加天數'&&(+r.n)%30===0?`月結 ${r.n} 天（月底結算，${(+r.n)/30} 個月後的月底入帳）`:r.def?'還沒設定，先預測：月底結帳、次月付款':r.k==='次月'?`次月 ${r.n} 號`:r.k==='月底加天數'?`月底＋${r.n} 天`:r.k==='月底後'?`月底後 ${r.n} 天入帳（照實際天數算）`:r.k;
   const clients=()=>(D&&D.clients||[]).map(c=>{const toks=c.name.split(/[\s\/／|｜、,，]+/).filter(w=>w.length>=2);const key=srcAll().find(k=>c.name.includes(k)||k.includes(c.name))||srcAll().find(k=>toks.some(w=>k.includes(w)))||c.name;return {...c,key,rule:rules()[key]}});
   const stats=k=>{const l=ROWS.filter(r=>r.src===k),y=new Date().getFullYear();return {n:l.length,ny:l.filter(r=>r.intake&&r.intake.getFullYear()===y).length,got:l.filter(r=>r.st==='完成').reduce((a,b)=>a+b.amt,0),un:l.filter(unpaid).reduce((a,b)=>a+b.amt,0),act:l.filter(active).length}};
   function cliPage(){if(!D)return '<div class="cpanel emp">讀取中…</div>';const C=clients();
@@ -1932,14 +1932,14 @@ var CS=(()=>{
   function cliForm(c){const ov=document.createElement('div');ov.className='csov';const r=c&&c.rule&&!c.rule.def?c.rule:{k:'次月',n:''};
     ov.innerHTML=`<div class="csdlg"><div class="dh">${c?'編輯客戶':'新增客戶'}<span class="sp"></span><span data-x class="x">✕</span></div><div class="frm">
       <label>名稱<input data-k="name" value="${esc(c?c.name:'')}" placeholder="例：嗨咖品妤"></label><label>收款日<input data-k="pay" value="${esc(c?c.pay:'')}" placeholder="例：10號、月結60號"></label>
-      <label>結算規則<select data-k="rk">${['次月','月底加天數','完成後'].map(k=>`<option ${r.k===k?'selected':''}>${k}</option>`).join('')}</select><input data-k="rn" value="${esc(r.n||'')}" placeholder="幾號／幾天" style="width:110px"></label>
+      <label>結算規則<select data-k="rk">${['次月','月底加天數','月底後','完成後'].map(k=>`<option ${r.k===k?'selected':''}>${k}</option>`).join('')}</select><input data-k="rn" value="${esc(r.n||'')}" placeholder="幾號／幾天" style="width:110px"></label>
       <label>備註<input data-k="t1" value="${esc(c&&c.tags[0]||'')}" placeholder="例：28號結算金額"><input data-k="t2" value="${esc(c&&c.tags[1]||'')}" placeholder="例：急件+300"></label></div><div class="df"><button class="btn2 dk" data-ok>儲存</button></div></div>`;
     document.body.appendChild(ov);const v=k=>ov.querySelector(`[data-k="${k}"]`).value.trim();ov.querySelector('[data-x]').onclick=()=>ov.remove();
     ov.querySelector('[data-ok]').onclick=()=>{if(!v('name'))return;const p={r:c?c.r:0,expect:c?c.name:'',name:v('name'),pay:v('pay'),tags:[v('t1'),v('t2')].filter(Boolean),key:c?c.key:v('name'),rule:{k:v('rk'),n:+v('rn')||''}};ov.remove();write('clientSave',p,c?'客戶資料已更新':'已新增客戶')}}
   // ---------- 結算（跟剪輯表「結算」分頁同一套規則） ----------
   function settle(){const R=rules(),t=today0(),kcur=t.getDate()<=15?ym(new Date(t.getFullYear(),t.getMonth()-1,1)):ym(t),K2=ym(t);
     const eom=d=>new Date(d.getFullYear(),d.getMonth()+1,0);
-    return ROWS.filter(r=>r.st!=='取消').map(r=>{const dd=grpKey(r)?payBase(r):(r.done||r.due);const ru=R[r.src];let om=0;if(dd)om=ru&&ru.k==='月底加天數'?ym(payDateOf(dd,ru)):ym(dd);
+    return ROWS.filter(r=>r.st!=='取消').map(r=>{const dd=grpKey(r)?payBase(r):(r.done||r.due);const ru=R[r.src];let om=0;if(dd)om=ru&&/^月底/.test(ru.k)?ym(payDateOf(dd,ru)):ym(dd);
       const paym=r.paid?(r.paid.getDate()<=15?ym(new Date(r.paid.getFullYear(),r.paid.getMonth()-1,1)):ym(r.paid)):0;
       const key=!om?0:r.st==='完成未付款'?(om<kcur?kcur:om):(paym>om?paym:om);return {r,om,key,carried:r.st==='完成未付款'&&om&&om<kcur}}).concat([{kcur,K2}])}
   function settlePage(){if(!D)return '<div class="cpanel emp">讀取中…</div>';const S=settle(),meta=S.pop(),{kcur,K2}=meta,t=today0();
@@ -2308,7 +2308,7 @@ window.addEventListener('resize',render);
 setDesk();syncNow();go(cur);bdAuto();
 autoReceipt();
 // 自動更新：回到 App 時檢查網站上有沒有新版，有就重新載入
-const VER=/*VER*/'20261216202701';
+const VER=/*VER*/'20261217133956';
 async function checkVer(){if(VER==='dev')return;try{const t=await (await fetch('./?v='+Date.now(),{cache:'no-store'})).text();const m=t.match(/\/\*VER\*\/'(\w+)'/);let cq=0;try{cq=JSON.parse(localStorage.getItem('caseq')||'[]').length}catch(e){}
   if(m&&m[1]!==VER&&!edit&&!touchedSinceVisible&&!pending&&!qN()&&!cq){let n=0;try{n=+sessionStorage.getItem('upd-'+m[1])||0;sessionStorage.setItem('upd-'+m[1],n+1)}catch(e){}if(n<2)location.replace(location.pathname+'?v='+m[1]+(WINP?'&page='+WINP:'')+location.hash)}}catch(e){}}
 checkVer();
