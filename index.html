@@ -1270,7 +1270,7 @@ const GENERIC=['短影音','PODCAST','業配','長片','影片','剪輯'];
 const wordsOf=t=>String(t).toUpperCase().split(/[\s【】\[\]()（）｜|\-–—:：,，、]+|\bX\b/).map(w=>w.replace(/[.．・·]/g,'')).filter(w=>w.length>=2&&GENERIC.indexOf(w)<0);
 function caseOf(text){const x=normT(text);return OPEN.find(c=>{const t=String(c.title);const codes=(t.match(/[A-Za-z]{1,5}\s?\.?\s?\d{1,4}/g)||[]).map(normT);const after=t.indexOf('｜')>=0?normT(t.split('｜').pop()).slice(0,2):'';
   if(codes.length)return codes.some(cd=>x.indexOf(cd)>=0)&&(!after||x.indexOf(after)>=0);const ws=wordsOf(t).map(normT);return ws.length>0&&ws.every(w=>x.indexOf(w)>=0)})}
-function dueSoon(d){const m=String(d||'').match(/^(\d{1,2})\/(\d{1,2})$/);if(!m)return false;const t=new Date(T.getFullYear(),+m[1]-1,+m[2]);return (t-T)/864e5<=3}
+function dueSoon(d){const k=dueKey(d);if(k===9e15)return false;return (k-T)/864e5<=3}  // 跨年：1/4 在 12 月看＝明年（用 dueKey 的年份判斷）
 // 待排照交期排序：有日期的由近到遠，「待確認」或沒填的放最後
 function dueKey(d){const m=String(d||'').match(/^(\d{1,2})\/(\d{1,2})$/);if(!m)return 9e15;let t=new Date(T.getFullYear(),+m[1]-1,+m[2]);if((t-T)/864e5<-180)t=new Date(T.getFullYear()+1,+m[1]-1,+m[2]);return +t}
 // 手機：在待排區新增案子（表單跟電腦版同一個，寫進剪輯表、自動排好）
@@ -2312,7 +2312,7 @@ window.addEventListener('resize',render);
 setDesk();syncNow();go(cur);bdAuto();
 autoReceipt();
 // 自動更新：回到 App 時檢查網站上有沒有新版，有就重新載入
-const VER=/*VER*/'20261219011727';
+const VER=/*VER*/'20261219012039';
 async function checkVer(){if(VER==='dev')return;try{const t=await (await fetch('./?v='+Date.now(),{cache:'no-store'})).text();const m=t.match(/\/\*VER\*\/'(\w+)'/);let cq=0;try{cq=JSON.parse(localStorage.getItem('caseq')||'[]').length}catch(e){}
   if(m&&m[1]!==VER&&!edit&&!touchedSinceVisible&&!pending&&!qN()&&!cq){let n=0;try{n=+sessionStorage.getItem('upd-'+m[1])||0;sessionStorage.setItem('upd-'+m[1],n+1)}catch(e){}if(n<2)location.replace(location.pathname+'?v='+m[1]+(WINP?'&page='+WINP:'')+location.hash)}}catch(e){}}
 checkVer();
