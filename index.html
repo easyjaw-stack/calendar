@@ -2160,7 +2160,7 @@ var CS=(()=>{
     {const dI=ov.querySelector('input[data-k="due"]');if(dI)dI.addEventListener('focus',()=>{if(document.querySelector('.dpk'))return;const c=datePick(dI,dI,v=>{NC.due=v;drawNC()});dI.addEventListener('blur',()=>setTimeout(c,0),{once:true})})}
     const add=keep=>{const lines=NC.title.split('\n').map(x=>x.trim()).filter(Boolean);if(!lines.length)return;const src=(NC.srcNew||'').trim()||NC.src,sch=normSch(NC.sch).trim(),p=sch?parseSched(sch,today0()):null,nx=p&&p.steps.find(s=>s.kind==='me');
       const links0=NC.link.trim()?[{l:'素材',url:NC.link.trim()}]:null,isNewSrc=!srcAll().includes(src),client=NC.client.trim()||inferClient(src,NC.title.split('\n').find(x=>x.trim())||'')||srcShort(src),due0=NC.due||(nx?md(nx.d):''),amt0=NC.amt,t0=today0(),iso=t0.getFullYear()+'-'+String(t0.getMonth()+1).padStart(2,'0')+'-'+String(t0.getDate()).padStart(2,'0');
-      lines.forEach((ti0,ix)=>{const lm=ti0.match(/^(.*\S)\s+(?:交期\s*)?(\d{1,2})\/(\d{1,2})$/),ti=lm?lm[1]:ti0,due=lm?(+lm[2])+'/'+(+lm[3]):due0;  // 每一行最後可以打自己的交期（2026-12-18）
+      lines.forEach((ti0,ix)=>{const lm=ti0.match(/^(.*?\S)\s+(?:交期\s*)?(\d{1,2})\/(\d{1,2})$/),ti=lm?lm[1]:ti0,due=lm?(+lm[2])+'/'+(+lm[3]):due0;  // 每一行最後可以打自己的交期（2026-12-18）
         const cl=NC.client.trim()?client:(inferClient(src,ti)||client);const links=autoLinks(cl,links0);const set={'案源':src,'客戶':cl,'專案':ti,'報價':String(amt0||PRICE(ti)||''),'交期':due,'時程':sch};const tmp='tmp'+Date.now()+'_'+ix;
         const dueD=due?(()=>{const m=due.match(/(\d{1,2})\/(\d{1,2})/);if(!m)return null;const y=t0.getFullYear()+(+m[1]<t0.getMonth()+1-2?1:0);return new Date(y,+m[1]-1,+m[2])})():null;
         const o={tab:String(t0.getFullYear()),r:0,id:tmp,intake:t0,mkey:ym(t0),mlabel:t0.getFullYear()+'/'+(t0.getMonth()+1),src,client:cl,title:ti,amt:Number(set['報價'])||0,st:'',links:links?links.map(x=>({...x})):[],due:dueD,dueTxt:due,done:null,doneTxt:'',paid:null,paidTxt:'',file:'',memo:'',mynote:'',up:null,upTxt:'',schText:sch,kind:kindOf(ti)};o.sch=parseSched(sch,t0);ROWS.push(o);FX.flash=tmp;
@@ -2309,7 +2309,7 @@ window.addEventListener('resize',render);
 setDesk();syncNow();go(cur);bdAuto();
 autoReceipt();
 // 自動更新：回到 App 時檢查網站上有沒有新版，有就重新載入
-const VER=/*VER*/'20261218210416';
+const VER=/*VER*/'20261218210423';
 async function checkVer(){if(VER==='dev')return;try{const t=await (await fetch('./?v='+Date.now(),{cache:'no-store'})).text();const m=t.match(/\/\*VER\*\/'(\w+)'/);let cq=0;try{cq=JSON.parse(localStorage.getItem('caseq')||'[]').length}catch(e){}
   if(m&&m[1]!==VER&&!edit&&!touchedSinceVisible&&!pending&&!qN()&&!cq){let n=0;try{n=+sessionStorage.getItem('upd-'+m[1])||0;sessionStorage.setItem('upd-'+m[1],n+1)}catch(e){}if(n<2)location.replace(location.pathname+'?v='+m[1]+(WINP?'&page='+WINP:'')+location.hash)}}catch(e){}}
 checkVer();
