@@ -699,6 +699,7 @@ body:not(.desk) .mylk-r:not(.done) .mylk-h{display:none}
 .rtpage .low{color:#B5584E}.rtx{border:0;background:none;color:#B8B8B4;cursor:pointer;font:inherit}
 .rtdot{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:8px;vertical-align:1px}
 .rtv:hover{box-shadow:0 0 0 1.5px #262624}
+.rtpage .rtrev{margin-top:10px;padding:10px 16px}.rtrev .rtv{margin:0 6px}
 .rtfoot{display:flex;align-items:center;gap:14px;margin-top:12px;color:#9B9993;font-size:12.5px}
 </style>
 </head>
@@ -969,7 +970,7 @@ const rtDef=id=>{for(const g of RT_DEF)for(const r of g[1])if(r[0]===id)return r
 const rtH=(id,i)=>{const v=RT.v&&RT.v[id]&&RT.v[id].h;return v&&v[i]!=null?v[i]:rtDef(id)[3][i][1]};
 const rtP=id=>{const v=RT.v&&RT.v[id];return v&&v.p!=null?v.p:rtDef(id)[2]};
 const rtSum=id=>rtDef(id)[3].reduce((a,_,i)=>a+rtH(id,i),0);
-const rtR=id=>{const v=RT.v&&RT.v[id];return v&&v.r!=null?v.r:HR_REV};
+const rtR=()=>RT.r!=null?+RT.r:HR_REV;
 function rtKeep(){try{localStorage.setItem('ratescache',JSON.stringify(RT))}catch(e){}HRC=null}
 function ratesIn(r){if(!r||Date.now()-RTSAVED<20000||JSON.stringify(r)===JSON.stringify(RT))return;RT=r;rtKeep();bgRender()}
 function ratesSave(){RTSAVED=Date.now();rtKeep();call('ratesSet',{rates:RT}).then(()=>{RTSAVED=Date.now()}).catch(e=>toast('案型沒存成功：'+((e&&e.message)||e)))}
@@ -977,15 +978,15 @@ const rtDot=g=>`<i class="rtdot" style="background:${window.srcColor?srcColor(g=
 function rateHTML(){const money=n=>Number(n).toLocaleString(),val=(k,t,extra)=>`<span class="rtv ${extra||''}" data-rt="${k}" title="點一下修改">${t}</span>`;
   const wage=(p,h)=>{const w=p&&h?Math.round(p/h):0;return w?`<span class="${w<400?'low':''}">${money(w)}</span>`:'—'};
   let rows='';
-  RT_DEF.forEach(g=>{rows+=`<tr class="grp"><td colspan="6">${rtDot(g[0])}${g[0]}</td></tr>`;g[1].forEach(r=>{const id=r[0];rows+=`<tr><td>${r[1]}</td><td>${val(id+'|p',money(rtP(id)))}</td><td>${r[3].map((x,i)=>`${x[0]?`<small>${x[0]}</small>`:''}${val(id+'|h|'+i,rtH(id,i))}`).join('')}${r[3].length>1?`<small>共 ${+rtSum(id).toFixed(2)}</small>`:''}</td><td>${val(id+'|r',rtR(id))}</td><td>${wage(rtP(id),rtSum(id))}</td><td></td></tr>`})});
+  RT_DEF.forEach(g=>{rows+=`<tr class="grp"><td colspan="5">${rtDot(g[0])}${g[0]}</td></tr>`;g[1].forEach(r=>{const id=r[0];rows+=`<tr><td>${r[1]}</td><td>${val(id+'|p',money(rtP(id)))}</td><td>${r[3].map((x,i)=>`${x[0]?`<small>${x[0]}</small>`:''}${val(id+'|h|'+i,rtH(id,i))}`).join('')}${r[3].length>1?`<small>共 ${+rtSum(id).toFixed(2)}</small>`:''}</td><td>${wage(rtP(id),rtSum(id))}</td><td></td></tr>`})});
   const add=RT.add||[];
-  if(add.length){rows+=`<tr class="grp"><td colspan="6">我新增的</td></tr>`;add.forEach(a=>{rows+=`<tr><td>${rtDot(a.g||'客戶')}${val(a.id+'|g',esc(a.g||'客戶'))}${val(a.id+'|n',esc(a.n||'案型'))}<small>卡片含</small>${val(a.id+'|w',esc(a.w||'未填'),a.w?'':'ph')}</td><td>${val(a.id+'|p',money(a.p||0))}</td><td>${val(a.id+'|h',a.h||0)}</td><td>${val(a.id+'|r',a.r!=null?a.r:HR_REV)}</td><td>${wage(a.p,a.h)}</td><td><button class="rtx" data-rtdel="${a.id}" title="刪掉這一列"><i class="ti ti-x"></i></button></td></tr>`})}
-  return `<div class="cspage rtpage"><div class="rtbox"><table><colgroup><col><col style="width:110px"><col style="width:330px"><col style="width:130px"><col style="width:80px"><col style="width:44px"></colgroup><thead><tr><th>案型</th><th>單價</th><th>剪輯（小時）</th><th>修改一次（小時）</th><th>時薪</th><th></th></tr></thead><tbody>${rows}</tbody></table></div><div class="rtfoot"><button class="dk-btn" id="rtAdd"><i class="ti ti-plus"></i>新增案型</button><span>時薪低於 400 顯示紅色</span></div></div>`}
+  if(add.length){rows+=`<tr class="grp"><td colspan="5">我新增的</td></tr>`;add.forEach(a=>{rows+=`<tr><td>${rtDot(a.g||'客戶')}${val(a.id+'|g',esc(a.g||'客戶'))}${val(a.id+'|n',esc(a.n||'案型'))}<small>卡片含</small>${val(a.id+'|w',esc(a.w||'未填'),a.w?'':'ph')}</td><td>${val(a.id+'|p',money(a.p||0))}</td><td>${val(a.id+'|h',a.h||0)}</td><td>${wage(a.p,a.h)}</td><td><button class="rtx" data-rtdel="${a.id}" title="刪掉這一列"><i class="ti ti-x"></i></button></td></tr>`})}
+  return `<div class="cspage rtpage"><div class="rtbox"><table><colgroup><col><col style="width:110px"><col style="width:360px"><col style="width:80px"><col style="width:44px"></colgroup><thead><tr><th>案型</th><th>單價</th><th>時數（小時）</th><th>時薪</th><th></th></tr></thead><tbody>${rows}</tbody></table></div><div class="rtbox rtrev">修改一次 ${val('all|r',rtR())} 小時</div><div class="rtfoot"><button class="dk-btn" id="rtAdd"><i class="ti ti-plus"></i>新增案型</button><span>時薪低於 400 顯示紅色</span></div></div>`}
 function bindRate(el){const redo=()=>{renderDesk()};
   el.querySelectorAll('[data-rt]').forEach(sp=>sp.onclick=()=>{if($('#rtInp'))return;const [id,f,i]=sp.dataset.rt.split('|'),a=(RT.add||[]).find(x=>x.id===id),text=f==='g'||f==='n'||f==='w';
-    const old=a?(f==='r'?(a.r!=null?a.r:HR_REV):a[f]||''):f==='p'?rtP(id):f==='r'?rtR(id):rtH(id,+i);const inp=document.createElement('input');inp.id='rtInp';inp.className='rtinp'+(text?' tx':'');inp.value=old;if(!text)inp.inputMode='decimal';sp.replaceWith(inp);inp.focus();inp.select();let done=false;
+    const old=a?(a[f]||''):f==='r'?rtR():f==='p'?rtP(id):rtH(id,+i);const inp=document.createElement('input');inp.id='rtInp';inp.className='rtinp'+(text?' tx':'');inp.value=old;if(!text)inp.inputMode='decimal';sp.replaceWith(inp);inp.focus();inp.select();let done=false;
     const fin=ok=>{if(done)return;done=true;const t=inp.value.trim().replace(/,/g,''),n=Number(t);inp.removeAttribute('id');
-      if(ok&&t!==String(old)){if(!text&&!(t!==''&&n>=0))toast('要填 0 以上的數字');else{if(a)a[f]=text?t:n;else{RT.v=RT.v||{};const v=RT.v[id]=RT.v[id]||{};if(f==='p')v.p=n;else if(f==='r')v.r=n;else{v.h=v.h||rtDef(id)[3].map((_,j)=>rtH(id,j));v.h[+i]=n}}ratesSave()}}redo()};
+      if(ok&&t!==String(old)){if(!text&&!(t!==''&&n>=0))toast('要填 0 以上的數字');else{if(a)a[f]=text?t:n;else if(f==='r')RT.r=n;else{RT.v=RT.v||{};const v=RT.v[id]=RT.v[id]||{};if(f==='p')v.p=n;else{v.h=v.h||rtDef(id)[3].map((_,j)=>rtH(id,j));v.h[+i]=n}}ratesSave()}}redo()};
     inp.onkeydown=ev=>{ev.stopPropagation();if(ev.key==='Enter'){ev.preventDefault();if(dblEnter(ev))fin(true)}else if(ev.key==='Escape')fin(false)};inp.onblur=()=>fin(true)});
   el.querySelectorAll('[data-rtdel]').forEach(b=>b.onclick=()=>{const i=(RT.add||[]).findIndex(x=>x.id===b.dataset.rtdel);if(i<0)return;const x=RT.add.splice(i,1)[0];ratesSave();redo();toast('已刪掉：'+x.n,()=>{RT.add.splice(i,0,x);ratesSave();redo()})});
   const ad=el.querySelector('#rtAdd');if(ad)ad.onclick=()=>{RT.add=RT.add||[];RT.add.push({id:'u'+Date.now().toString(36),g:'客戶',n:'新案型',p:0,h:1,w:''});ratesSave();redo()}}
@@ -998,8 +999,7 @@ function hrPrice(t,list){const c=hrCode(t),n=hrNorm(t);for(let i=list.length-1;i
 // 回傳 {h:這整件要幾小時, key:同一件同一階段（拆成幾張卡就平均分）}
 function hrType(text,prices,subs){const t=String(text).trim();let m;
   if(/開會|拍攝|請款|提醒|詢問|^問|合約|報價|勞報|帳/.test(t))return null;
-  if(/修改/.test(t)){m=t.match(/[*×]\s?(\d+)/);const b=hrType(t.replace(/修改|客戶|回覆|回饋|[*×]\s?\d+/g,''),prices,subs);
-    const u=b&&b.u;return {h:(u?(u.r!=null?+u.r:HR_REV):b&&b.id?rtR(b.id):HR_REV)*(m?+m[1]:1)}}
+  if(/修改/.test(t)){m=t.match(/[*×]\s?(\d+)/);return {h:rtR()*(m?+m[1]:1)}}
   if(/交片|交檔|回覆|回饋|線上對|上線|輸出|逐字|整理|下載|企劃|驗帶|確認|改點|給字幕|字幕給|打包|預留/.test(t))return null;
   const u=(RT.add||[]).find(a=>a.w&&t.includes(a.w));if(u)return {u,h:+u.h||0,key:'u'+u.id+hrNorm(t)};
   const ac=/acopy|\bAC|AC(?![a-z])/i.test(t),bc=/bcopy|BC(?![a-z])/i.test(t);
@@ -2410,7 +2410,7 @@ window.addEventListener('resize',render);
 setDesk();syncNow();go(cur);bdAuto();
 autoReceipt();
 // 自動更新：回到 App 時檢查網站上有沒有新版，有就重新載入
-const VER=/*VER*/'20261229201717';
+const VER=/*VER*/'20261229202135';
 async function checkVer(){if(VER==='dev')return;try{const t=await (await fetch('./?v='+Date.now(),{cache:'no-store'})).text();const m=t.match(/\/\*VER\*\/'(\w+)'/);let cq=0;try{cq=JSON.parse(localStorage.getItem('caseq')||'[]').length}catch(e){}
   if(m&&m[1]!==VER&&!edit&&!touchedSinceVisible&&!pending&&!qN()&&!cq){let n=0;try{n=+sessionStorage.getItem('upd-'+m[1])||0;sessionStorage.setItem('upd-'+m[1],n+1)}catch(e){}if(n<2)location.replace(location.pathname+'?v='+m[1]+(WINP?'&page='+WINP:'')+location.hash)}}catch(e){}}
 checkVer();
