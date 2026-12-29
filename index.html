@@ -964,7 +964,7 @@ const RT_DEF=[['High咖品妤',[['pod','Podcast',3500,[['剪輯',3],['破口',.5
  ['志祺七七',[['qzl','強者長片（30 分鐘內）',11000,[['AC',2.5],['BC',25]]],['qzs','強者短影音 ×3',1500,[['',3]]],['qzap','強者 AP',800,[['',1]]]]],
  ['Medicathon',[['md','醫師短影音',800,[['',1.5]]],['ml','衛教長片',5000,[['',10]]],['mc','個案長片',8000,[['',16]]]]],
  ['蔡森數位',[['cs','診所療程影片',2500,[['',2.5]]],['zoe','Zoe',1500,[['',1.5]]]]],
- ['Dcard',[['d60','短影音 60 秒內',2000,[['',4]]],['d90','短影音 60～90 秒',2500,[['',5]]]]]];
+ ['Dcard',[['d60','短影音 60 秒內',2000,[['',4]]],['d90','短影音 60～90 秒',2500,[['',5]]],['d60n','不過素材 60 秒內',1500,[['',3]]],['d90n','不過素材 60～90 秒',2000,[['',4]]]]]];
 let RT={};try{RT=JSON.parse(localStorage.getItem('ratescache')||'{}')||{}}catch(e){}
 let RTSAVED=0;
 const rtDef=id=>{for(const g of RT_DEF)for(const r of g[1])if(r[0]===id)return r};
@@ -1011,7 +1011,7 @@ function hrType(text,prices,subs){const t=String(text).trim();let m;
   if(/^Zoe/i.test(t))return {id:'zoe',h:rtH('zoe',0),key:'z'+hrNorm(t)};
   if(/無雙電波|EMFUSION/i.test(t))return {id:'cs',h:rtH('cs',0),key:'c'+hrNorm(t)};
   if(/^業配｜|(品妤|嗨咖)\s?x\s/i.test(t)&&!/短影音/.test(t)){if(/封面|破口/.test(t))return null;const k=hrNorm(t.replace(/^業配｜/,''));return bc?{id:'yp',h:rtH('yp',1),key:'ybc'+k}:{id:'yp',h:rtH('yp',0),key:'yac'+k}}
-  if(/台中|耶誕城|dcard/i.test(t)){const d=hrPrice(t,prices)>=2500?'d90':'d60';return {id:d,h:rtH(d,0),key:'d'+hrNorm(t)}}
+  if(/台中|耶誕城|dcard/i.test(t)){const p=hrPrice(t,prices),d=p>=2500?'d90':p===1500?'d60n':p===2000&&/90\s?秒/.test(t)?'d90n':'d60';return {id:d,h:rtH(d,0),key:'d'+hrNorm(t)}}
   if(/短影音/.test(t)){const p=hrPrice(t,prices),i=p===1500?'s90':p===800?'sph':'s60';return {id:i,h:rtH(i,0),key:'s'+hrNorm(t)}}
   if(/^Podcast/i.test(t)){const ep=hrEP(t);if(!ep)return null;
     if(/精選/.test(t))return {id:'podj',h:rtH('podj',0),key:'pj'+ep};
@@ -2411,7 +2411,7 @@ window.addEventListener('resize',render);
 setDesk();syncNow();go(cur);bdAuto();
 autoReceipt();
 // 自動更新：回到 App 時檢查網站上有沒有新版，有就重新載入
-const VER=/*VER*/'20261229203721';
+const VER=/*VER*/'20261229204213';
 async function checkVer(){if(VER==='dev')return;try{const t=await (await fetch('./?v='+Date.now(),{cache:'no-store'})).text();const m=t.match(/\/\*VER\*\/'(\w+)'/);let cq=0;try{cq=JSON.parse(localStorage.getItem('caseq')||'[]').length}catch(e){}
   if(m&&m[1]!==VER&&!edit&&!touchedSinceVisible&&!pending&&!qN()&&!cq){let n=0;try{n=+sessionStorage.getItem('upd-'+m[1])||0;sessionStorage.setItem('upd-'+m[1],n+1)}catch(e){}if(n<2)location.replace(location.pathname+'?v='+m[1]+(WINP?'&page='+WINP:'')+location.hash)}}catch(e){}}
 checkVer();
