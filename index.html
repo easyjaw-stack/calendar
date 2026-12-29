@@ -690,12 +690,12 @@ body:not(.desk) .mylk-r:not(.done) .mylk-h{display:none}
 .hrs{margin-left:auto;font-size:11px;font-weight:400;color:#9B9993;white-space:nowrap;line-height:1}
 .hrs.hrwarn{color:#8A6A45}.hrs.hrover{color:#B5584E}
 .dn .hrs+.ad,.dw .hd .hrs+.ad{margin-left:2px}.dh .hrs~.mv{margin-left:8px}.wc>.hrs{display:block;text-align:right;margin:-2px 0 5px}
-.rtpage .rtbox{background:#fff;border-radius:12px;overflow:hidden}.rtpage table{table-layout:fixed}
+.rtpage .rtbox{background:#fff;border-radius:12px;overflow:hidden}.rtpage table{table-layout:fixed}.rtpage th:not(:first-child),.rtpage tr:not(.grp) td:not(:first-child){text-align:center}
 .rtpage td{white-space:normal;max-width:none;overflow:visible;padding:8px 14px}
 .rtpage tr.grp td{font-weight:600;background:#fff;padding-top:18px;border-bottom:1px solid #E6E4DF}
 .rtpage small{color:#9B9993;font-size:12px;margin:0 4px 0 10px}.rtpage td small:first-child{margin-left:0}
-.rtv{display:inline-block;min-width:40px;text-align:right;background:#F2F1EE;border-radius:6px;padding:3px 8px;cursor:text;margin-right:4px}.rtv.ph{color:#9B9993}
-.rtinp{width:72px;font:inherit;text-align:right;border:0;outline:1.5px solid #262624;border-radius:6px;padding:3px 8px;margin-right:4px;background:#fff}.rtinp.tx{width:140px;text-align:left}
+.rtv{display:inline-block;min-width:40px;text-align:center;background:#F2F1EE;border-radius:6px;padding:3px 8px;cursor:text;margin-right:4px}.rtv.ph{color:#9B9993}
+.rtinp{width:72px;font:inherit;text-align:center;border:0;outline:1.5px solid #262624;border-radius:6px;padding:3px 8px;margin-right:4px;background:#fff}.rtinp.tx{width:140px;text-align:left}
 .rtpage .low{color:#B5584E}.rtx{border:0;background:none;color:#B8B8B4;cursor:pointer;font:inherit}
 .rtfoot{display:flex;align-items:center;gap:14px;margin-top:12px;color:#9B9993;font-size:12.5px}
 </style>
@@ -2404,7 +2404,7 @@ window.addEventListener('resize',render);
 setDesk();syncNow();go(cur);bdAuto();
 autoReceipt();
 // 自動更新：回到 App 時檢查網站上有沒有新版，有就重新載入
-const VER=/*VER*/'20261229153626';
+const VER=/*VER*/'20261229153645';
 async function checkVer(){if(VER==='dev')return;try{const t=await (await fetch('./?v='+Date.now(),{cache:'no-store'})).text();const m=t.match(/\/\*VER\*\/'(\w+)'/);let cq=0;try{cq=JSON.parse(localStorage.getItem('caseq')||'[]').length}catch(e){}
   if(m&&m[1]!==VER&&!edit&&!touchedSinceVisible&&!pending&&!qN()&&!cq){let n=0;try{n=+sessionStorage.getItem('upd-'+m[1])||0;sessionStorage.setItem('upd-'+m[1],n+1)}catch(e){}if(n<2)location.replace(location.pathname+'?v='+m[1]+(WINP?'&page='+WINP:'')+location.hash)}}catch(e){}}
 checkVer();
