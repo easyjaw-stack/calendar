@@ -1414,7 +1414,7 @@ function kHTML(it,o,i){if(DINL&&DINL.k===keyOf(o)&&DINL.i===i)return `<div class
   return `<div class="k ${kCls(it)} ${catOf(it)===0?'w':''} ${it.done?'x':''} ${fire?'fire':''} ${DPOP===keyOf(o)+'/'+i?'pop':''} ${DSEL&&DSEL.k===keyOf(o)&&DSEL.i===i?'sel':''} ${DDRAG&&DDRAG.type==='item'&&DDRAG.key===keyOf(o)&&DDRAG.i===i?'hid':''}" draggable="false" data-k="${keyOf(o)}" data-i="${i}" title="${esc(it.text)}${n.tm?'　'+esc(n.tm):''}${n.pl?'　'+esc(n.pl):''}${n.nt?'\n'+esc(n.nt):''}"><span data-full="${esc(it.text)}">${esc(shortName(it.text))}</span>${it.span||n.per?'<em>多天</em>':''}${n.tm?`<em>${esc(n.tm)}</em>`:''}${fire?FLAME:''}</div>`}
 function zones(o,ex){const l=dayItems(o).map((it,i)=>({it,i})).filter(x=>ex||!x.it.virtual);
   return {a:l.filter(x=>catOf(x.it)<2).map(x=>kHTML(x.it,o,x.i)).join(''),b:l.filter(x=>catOf(x.it)>=2).map(x=>kHTML(x.it,o,x.i)).join('')}}
-const addHTML=o=>DADD&&same(DADD,o)?'<div class="k inp"><input id="dkInp" placeholder="輸入後按 Enter"></div>':'';
+const addHTML=o=>DADD&&same(DADD,o)?'<div class="k inp"><input id="dkInp" placeholder="打完按兩下 Enter"></div>':'';
 const allDone=o=>{const l=dayItems(o).filter(x=>!x.span&&!x.virtual);return l.length>0&&l.every(x=>x.done)};
 const isRest=o=>new Date(o.y,o.m-1,o.d).getDay()===0;
 const isWe=o=>{const w=new Date(o.y,o.m-1,o.d).getDay();return w===0||w===6||!!holiday(o)};
@@ -1482,7 +1482,7 @@ function bindDesk(){const el=$('#desk');
   $('#dkAdd').onclick=()=>{const t={y:T.getFullYear(),m:T.getMonth()+1,d:T.getDate()};cur=DV==='month'&&!(t.y===DREF.y&&t.m===DREF.m)?{y:DREF.y,m:DREF.m,d:1}:DV==='month'?t:{...DREF};openEdit(-1)};
   el.querySelectorAll('[data-add]').forEach(b=>b.onclick=ev=>{ev.stopPropagation();DADD=parseK(b.dataset.add);renderDesk()});
   const inp=$('#dkInp');if(inp){const o={...DADD};let done=false;const fin=v=>{if(done)return;done=true;DADD=null;renderDesk();if(v)deskAddItem(o,v)};
-    inp.onkeydown=ev=>{if(ev.key==='Enter'&&!ev.isComposing){ev.preventDefault();ev.stopPropagation();const v=inp.value;done=true;inp.value='';if(v.trim())deskAddItem(o,v);done=false}else if(ev.key==='Escape'){fin('')}};
+    inp.onkeydown=ev=>{if(ev.key==='Enter'){ev.preventDefault();ev.stopPropagation();if(!dblEnter(ev))return;const v=inp.value;done=true;inp.value='';if(v.trim())deskAddItem(o,v);done=false}else if(ev.key==='Escape'){fin('')}};
     inp.onblur=()=>setTimeout(()=>{if($('#dkInp')===inp)fin(inp.value)},120)}
   const ed=$('#dkEd');if(ed){const d={...DINL};let done=false;
     const fit=()=>{const box=ed.parentNode,mx=$('#desk .dk-main').getBoundingClientRect().right-8;box.style.width='0px';const w=Math.min(460,Math.max(box.parentNode.clientWidth-8,ed.scrollWidth+4));box.style.width=w+'px';box.style.transform='';const r=box.getBoundingClientRect();if(r.right>mx)box.style.transform=`translateX(${mx-r.right}px)`};
@@ -1788,7 +1788,7 @@ var CS=(()=>{
     const T=w.querySelector('.tl'),bind=r=>{r.querySelector('.sx').onclick=()=>r.remove()};T.querySelectorAll('.stg').forEach(bind);
     w.querySelector('[data-sadd]').onclick=()=>{const t=document.createElement('div');t.innerHTML=rowH('','',false);const r=t.firstChild;T.querySelector('[data-sadd]').before(r);bind(r);r.querySelector('.di').focus()};
     w.querySelector('[data-c]').onclick=()=>drawer();
-    w.onkeydown=ev=>{if(ev.key==='Escape'){ev.stopPropagation();drawer()}else if(ev.key==='Enter'&&!ev.isComposing&&ev.target.tagName==='INPUT'){ev.preventDefault();w.querySelector('[data-ok]').click()}};
+    w.onkeydown=ev=>{if(ev.key==='Escape'){ev.stopPropagation();drawer()}else if(ev.key==='Enter'&&ev.target.tagName==='INPUT'){ev.preventDefault();if(dblEnter(ev))w.querySelector('[data-ok]').click()}};
     w.querySelector('[data-ok]').onclick=()=>{const ref=o.intake||today0(),out=[];let bad=null;
       T.querySelectorAll('.stg').forEach(r=>{const di=r.querySelector('.di'),t=r.querySelector('.ti').value.trim();di.style.borderColor='';if(!di.value.trim()&&!t)return;const dd=normD(di.value);if(!dd){bad=bad||di;di.style.borderColor='#B5584E';return}
         out.push({k:+parseSched(dd+' x',ref).steps[0].d,l:dd+' '+(t||'（未命名）')+(r.dataset.done?' ✓':'')})});
@@ -2057,7 +2057,7 @@ var CS=(()=>{
     ov.querySelectorAll('[data-s]').forEach(c=>c.onclick=()=>{l.value=c.dataset.s;l.focus()});const cb=ov.querySelector('[data-clip]');if(cb)cb.onclick=()=>{u.value=LCLIP.url;l.value=LCLIP.l;l.focus();l.select()};
     const close=()=>ov.remove();ov.querySelector('[data-x]').onclick=close;ov.onclick=e=>{if(e.target===ov)close()};
     const ok=()=>{const url=u.value.trim(),nm=l.value.trim()||LBL(url);if(!/^https?:\/\//.test(url)){toast('網址要是 http 開頭的連結');u.focus();return}if(multi){close();multi.forEach((r,i)=>{if(r.links.some(x=>x.url===url))return;upd(r,{},i===multi.length-1?`已把「${nm}」加到 ${multi.length} 個案子`:null,r.links.concat([{l:nm,url}]),true)});return}const ls=o.links.map(x=>({...x}));if(ed)ls[idx]={l:nm,url};else ls.push({l:nm,url});close();upd(o,{},ed?'已更新連結':'已加連結',ls)};
-    ov.querySelector('[data-ok]').onclick=ok;[u,l].forEach(i=>i.onkeydown=e=>{e.stopPropagation();if(e.key==='Enter'&&!e.isComposing){e.preventDefault();ok()}if(e.key==='Escape')close()});
+    ov.querySelector('[data-ok]').onclick=ok;[u,l].forEach(i=>i.onkeydown=e=>{e.stopPropagation();if(e.key==='Enter'){e.preventDefault();if(dblEnter(e))ok()}if(e.key==='Escape')close()});
     const dl=ov.querySelector('[data-del]');if(dl)dl.onclick=()=>{const ls=o.links.slice();ls.splice(idx,1);close();upd(o,{},'已移除連結',ls)}}
   function addLink(o){linkForm(o,null)}
   // ---------- 小選單、直接編輯 ----------
@@ -2107,7 +2107,7 @@ var CS=(()=>{
       if(ok&&x&&f==='報價'&&!/^(NT\$)?[\d,]+$/i.test(x)){toast('報價請只打數字，例如 3500');inp.focus();inp.select();return}
       done=true;if(closeDP)closeDP();if(ok&&x!==String(val)){if(f==='收款日'){o.paidTxt=x}
         upd(o,{[f]:x},'已存到剪輯表')}else{td.classList.remove('ing');rerender();drawer()}};
-    inp.onkeydown=ev=>{ev.stopPropagation();if(ev.key==='Enter'&&!ev.isComposing){ev.preventDefault();fin(true)}if(ev.key==='Escape'){ev.preventDefault();fin(false)}
+    inp.onkeydown=ev=>{ev.stopPropagation();if(ev.key==='Enter'){ev.preventDefault();if(dblEnter(ev))fin(true)}if(ev.key==='Escape'){ev.preventDefault();fin(false)}
       if(ev.key==='Tab'&&td.tagName==='TD'){ev.preventDefault();const fs=[...td.closest('tr').querySelectorAll('td.ed')].map(x=>x.dataset.f),nf=fs[fs.indexOf(f)+(ev.shiftKey?-1:1)];fin(true);if(nf)setTimeout(()=>{const c=document.querySelector(`tr.r[data-id="${o.id}"] td.ed[data-f="${nf}"]`);if(c)inlineEdit(c,o,nf)},0)}};
     inp.onblur=()=>fin(true);inp.onmousedown=ev=>ev.stopPropagation();
     if(['交期','上片日','完成日','收款日'].includes(f))closeDP=datePick(td,inp,v=>{inp.value=v;fin(true)})}
@@ -2147,7 +2147,7 @@ var CS=(()=>{
     const ov=document.createElement('div');ov.className='csov csnc';ov.innerHTML=`<div class="csdlg" style="width:580px"><div class="dh">新增案子<span class="mu" style="font-weight:400;font-size:12.5px;margin-left:8px">${t.getFullYear()}/${t.getMonth()+1}/${t.getDate()} 進來</span><span class="sp"></span><span data-x class="x">✕</span></div><div class="ncb">
      ${row('案源',srcAll().map(k=>chip(NC.src===k,`data-src="${esc(k)}"`,srcShort(k),srcColor(k))).join('')+inp('srcNew','或輸入新案源','150px'))}
      ${row('客戶',cls(NC.src).slice(0,8).map(c=>chip(NC.client===c,`data-cl="${esc(c)}"`,c)).join('')+inp('client','或輸入新客戶','170px'))}
-     ${row('專案',(tp.length?`<div style="margin-bottom:6px">${tp.map(x=>`<span class="ncc tp" data-tp="${esc(x)}">${esc(x)}…</span>`).join('')}</div>`:'')+`<textarea data-k="title" class="ttl" rows="${Math.min(6,Math.max(1,NC.title.split('\n').length))}" placeholder="專案名稱（點上面的快速開頭會自動接著編號）">${esc(NC.title)}</textarea>`+`<div class="mu nchint">${NC.title.split('\n').filter(x=>x.trim()).length>1?`會一次新增 <b>${NC.title.split('\n').filter(x=>x.trim()).length}</b> 件（每一行一件），每件的交期可以在下面分開填`:'Enter＝新增並繼續下一筆　Shift＋Enter＝換行（一次貼好幾行＝新增好幾件）'}</div>`)}
+     ${row('專案',(tp.length?`<div style="margin-bottom:6px">${tp.map(x=>`<span class="ncc tp" data-tp="${esc(x)}">${esc(x)}…</span>`).join('')}</div>`:'')+`<textarea data-k="title" class="ttl" rows="${Math.min(6,Math.max(1,NC.title.split('\n').length))}" placeholder="專案名稱（點上面的快速開頭會自動接著編號）">${esc(NC.title)}</textarea>`+`<div class="mu nchint">${NC.title.split('\n').filter(x=>x.trim()).length>1?`會一次新增 <b>${NC.title.split('\n').filter(x=>x.trim()).length}</b> 件（每一行一件），每件的交期可以在下面分開填`:'按兩下 Enter＝新增並繼續下一筆　Shift＋Enter＝換行（一次貼好幾行＝新增好幾件）'}</div>`)}
      ${row('報價',inp('amt',sug?'建議 '+sug:'金額','140px')+(sug&&!NC.amt?`<span class="mu" style="font-size:12.5px;margin-left:8px">同類型最常見 ${fmt(sug)}，${DESK?'按 Tab 帶入':'點一下帶入'}</span>`:''))}
      ${row('交期',dd.map(([x,n])=>{const v=md(new Date(+t+n*864e5));return chip(NC.due===v,`data-due="${v}"`,`${x} ${v}`)}).join('')+inp('due','或輸入 11/28','110px')+`<div class="ncdlw" style="flex-basis:100%;width:100%">${ncDL()}</div>`)}
      ${row('連結',inp('link','貼上雲端／Frame.io 網址（可之後再加）'))}
@@ -2172,9 +2172,9 @@ var CS=(()=>{
         const prev=lines[lines.length-1],fam=prev.match(/^(\D*?)(\d+)/),nt=fam?templates(src,client).find(t=>t.startsWith(fam[1])):null;NC={...NC,src,srcNew:'',client,title:nt||'',amt:'',link:'',sch:'',dues:{}};rerender();drawNC('title')}
       else{NC=null;drawNC();rerender()}};
     ov.querySelector('[data-ok]').onclick=()=>add(false);ov.querySelector('[data-okc]').onclick=()=>add(true);
-    ov.querySelectorAll('[data-k]').forEach(i=>{i.oninput=()=>{NC[i.dataset.k]=i.value;const ok=ov.querySelector('[data-ok]'),okc=ov.querySelector('[data-okc]');ok.disabled=okc.disabled=!NC.title.trim();if(i.dataset.k==='title'){const n=NC.title.split('\n').filter(x=>x.trim()).length;i.rows=Math.min(6,Math.max(1,NC.title.split('\n').length));ok.textContent=n>1?'新增 '+n+' 件':'新增';const w=ov.querySelector('.ncdlw');if(w){w.innerHTML=ncDL();ncBindDL(w)}const h=ov.querySelector('.nchint');if(h)h.innerHTML=n>1?`會一次新增 <b>${n}</b> 件（每一行一件），每件的交期可以在下面分開填`:'Enter＝新增並繼續下一筆　Shift＋Enter＝換行（一次貼好幾行＝新增好幾件）'}};i.onblur=()=>{if(i.dataset.k==='title'&&document.querySelector('.csnc'))setTimeout(()=>{if(NC&&!ov.contains(document.activeElement))drawNC()},120)};
+    ov.querySelectorAll('[data-k]').forEach(i=>{i.oninput=()=>{NC[i.dataset.k]=i.value;const ok=ov.querySelector('[data-ok]'),okc=ov.querySelector('[data-okc]');ok.disabled=okc.disabled=!NC.title.trim();if(i.dataset.k==='title'){const n=NC.title.split('\n').filter(x=>x.trim()).length;i.rows=Math.min(6,Math.max(1,NC.title.split('\n').length));ok.textContent=n>1?'新增 '+n+' 件':'新增';const w=ov.querySelector('.ncdlw');if(w){w.innerHTML=ncDL();ncBindDL(w)}const h=ov.querySelector('.nchint');if(h)h.innerHTML=n>1?`會一次新增 <b>${n}</b> 件（每一行一件），每件的交期可以在下面分開填`:'按兩下 Enter＝新增並繼續下一筆　Shift＋Enter＝換行（一次貼好幾行＝新增好幾件）'}};i.onblur=()=>{if(i.dataset.k==='title'&&document.querySelector('.csnc'))setTimeout(()=>{if(NC&&!ov.contains(document.activeElement))drawNC()},120)};
       if(i.dataset.k==='amt'&&!DESK)i.onfocus=()=>{if(!i.value&&sug){NC.amt=String(sug);i.value=NC.amt}};
-      i.onkeydown=e=>{e.stopPropagation();if(e.key==='Tab'&&i.dataset.k==='amt'&&!i.value&&sug){e.preventDefault();NC.amt=String(sug);drawNC()}if(e.key==='Enter'&&(e.metaKey||e.ctrlKey)){e.preventDefault();add(false)}else if(e.key==='Enter'&&i.dataset.k==='title'&&!e.shiftKey&&!e.isComposing&&DESK){e.preventDefault();if(NC.title.trim())add(true)}if(e.key==='Escape'){NC=null;drawNC()}}});
+      i.onkeydown=e=>{e.stopPropagation();if(e.key==='Tab'&&i.dataset.k==='amt'&&!i.value&&sug){e.preventDefault();NC.amt=String(sug);drawNC()}if(e.key==='Enter'&&(e.metaKey||e.ctrlKey)){e.preventDefault();add(false)}else if(e.key==='Enter'&&i.dataset.k==='title'&&!e.shiftKey&&DESK){e.preventDefault();if(dblEnter(e)&&NC.title.trim())add(true)}if(e.key==='Escape'){NC=null;drawNC()}}});
     const fi=ov.querySelector(`[data-k="${focus||'title'}"]`);if(fi){fi.focus();fi.setSelectionRange(fi.value.length,fi.value.length)}}
   // ---------- 頁面 ----------
   const help=()=>`<div class="cshelp"><h5>選取</h5><div class="kr">點一下<span>選取</span></div><div class="kr"><kbd>Enter</kbd>／右鍵／列尾「詳細 ›」<span>打開／關掉案子詳細</span></div><div class="kr"><kbd>Shift</kbd>＋點<span>一筆一筆加選／取消</span></div><div class="kr"><kbd>Shift</kbd>＋按住往下拖<span>一次選一段（看金額合計）</span></div>
@@ -2312,7 +2312,7 @@ window.addEventListener('resize',render);
 setDesk();syncNow();go(cur);bdAuto();
 autoReceipt();
 // 自動更新：回到 App 時檢查網站上有沒有新版，有就重新載入
-const VER=/*VER*/'20261219012039';
+const VER=/*VER*/'20261229113049';
 async function checkVer(){if(VER==='dev')return;try{const t=await (await fetch('./?v='+Date.now(),{cache:'no-store'})).text();const m=t.match(/\/\*VER\*\/'(\w+)'/);let cq=0;try{cq=JSON.parse(localStorage.getItem('caseq')||'[]').length}catch(e){}
   if(m&&m[1]!==VER&&!edit&&!touchedSinceVisible&&!pending&&!qN()&&!cq){let n=0;try{n=+sessionStorage.getItem('upd-'+m[1])||0;sessionStorage.setItem('upd-'+m[1],n+1)}catch(e){}if(n<2)location.replace(location.pathname+'?v='+m[1]+(WINP?'&page='+WINP:'')+location.hash)}}catch(e){}}
 checkVer();
