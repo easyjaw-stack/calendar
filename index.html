@@ -2036,7 +2036,7 @@ var CS=(()=>{
     const eom=d=>new Date(d.getFullYear(),d.getMonth()+1,0);
     return ROWS.filter(r=>r.st!=='取消').map(r=>{const dd=grpKey(r)?payBase(r):(r.done||r.due);const ru=R[r.src];let om=0;if(dd)om=ru&&/^月底/.test(ru.k)?ym(payDateOf(dd,ru)):ym(dd);
       const paym=r.paid?(r.paid.getDate()<=15?ym(new Date(r.paid.getFullYear(),r.paid.getMonth()-1,1)):ym(r.paid)):0;
-      const key=!om?0:r.st==='完成未付款'?(om<kcur?kcur:om):(paym>om?paym:om);return {r,om,key,carried:r.st==='完成未付款'&&om&&om<kcur}}).concat([{kcur,K2}])}
+      /* 已收到的錢照收款日歸月份：15 號以前收到＝上個月 */const key=r.st==='完成'&&paym?paym:!om?0:r.st==='完成未付款'?(om<kcur?kcur:om):om;return {r,om,key,carried:r.st==='完成未付款'&&om&&om<kcur}}).concat([{kcur,K2}])}
   function settlePage(){if(!D)return '<div class="cpanel emp">讀取中…</div>';const S=settle(),meta=S.pop(),{kcur,K2}=meta,t=today0();
     const sumK=(k,f)=>S.filter(x=>x.key===k&&f(x.r)).reduce((a,b)=>a+b.r.amt,0);
     const card=(k,title,sub,isCur)=>{const done=sumK(k,r=>/^完成/.test(r.st)),got=sumK(k,r=>r.st==='完成'),owe=sumK(k,r=>r.st==='完成未付款'),pct=done?Math.round(got/done*100):0;
@@ -2407,7 +2407,7 @@ window.addEventListener('resize',render);
 setDesk();syncNow();go(cur);bdAuto();
 autoReceipt();
 // 自動更新：回到 App 時檢查網站上有沒有新版，有就重新載入
-const VER=/*VER*/'20261229155351';
+const VER=/*VER*/'20261229200141';
 async function checkVer(){if(VER==='dev')return;try{const t=await (await fetch('./?v='+Date.now(),{cache:'no-store'})).text();const m=t.match(/\/\*VER\*\/'(\w+)'/);let cq=0;try{cq=JSON.parse(localStorage.getItem('caseq')||'[]').length}catch(e){}
   if(m&&m[1]!==VER&&!edit&&!touchedSinceVisible&&!pending&&!qN()&&!cq){let n=0;try{n=+sessionStorage.getItem('upd-'+m[1])||0;sessionStorage.setItem('upd-'+m[1],n+1)}catch(e){}if(n<2)location.replace(location.pathname+'?v='+m[1]+(WINP?'&page='+WINP:'')+location.hash)}}catch(e){}}
 checkVer();
