@@ -951,6 +951,7 @@ async function save(list){ // list:[{o,items}]
     if(!QRUN&&Q[k].orig&&JSON.stringify(Q[k].orig)===JSON.stringify(Q[k].items))delete Q[k]});qPut();  // 改了又改回去＝不用送
   list.forEach(x=>setItems(x.o,clone(x.items)));persist();render();syncTxt();
   await new Promise(f=>setTimeout(f,400));await flushQ()  // 稍等一下，連續的改動合成一次送
+  if(list.some(x=>x.items.some(i=>/^Podcast/i.test(i.text))))loadPending();  // 劃掉 Podcast 剪輯後，破口／封面馬上進待排
 }
 
 // ---- 畫面 ----
@@ -2410,7 +2411,7 @@ window.addEventListener('resize',render);
 setDesk();syncNow();go(cur);bdAuto();
 autoReceipt();
 // 自動更新：回到 App 時檢查網站上有沒有新版，有就重新載入
-const VER=/*VER*/'20261229203532';
+const VER=/*VER*/'20261229203721';
 async function checkVer(){if(VER==='dev')return;try{const t=await (await fetch('./?v='+Date.now(),{cache:'no-store'})).text();const m=t.match(/\/\*VER\*\/'(\w+)'/);let cq=0;try{cq=JSON.parse(localStorage.getItem('caseq')||'[]').length}catch(e){}
   if(m&&m[1]!==VER&&!edit&&!touchedSinceVisible&&!pending&&!qN()&&!cq){let n=0;try{n=+sessionStorage.getItem('upd-'+m[1])||0;sessionStorage.setItem('upd-'+m[1],n+1)}catch(e){}if(n<2)location.replace(location.pathname+'?v='+m[1]+(WINP?'&page='+WINP:'')+location.hash)}}catch(e){}}
 checkVer();
