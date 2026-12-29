@@ -689,7 +689,7 @@ body:not(.desk) .mylk-r:not(.done) .mylk-h{display:none}
 .mylk-o:hover{background:#262624;color:#fff}
 .hrs{margin-left:auto;display:inline-flex;align-items:center;gap:4px;font-size:11px;font-weight:400;color:#77756F;white-space:nowrap;line-height:1}
 .hrs i{display:block;width:28px;height:4px;border-radius:2px;background:#E6E4DF;overflow:hidden}.hrs u{display:block;height:4px;background:#C5AECF;text-decoration:none}
-.hrs.mx{color:#8A6A45}.hrs.mx u{background:#D3B48C}.hrs.ov{color:#B5584E}.hrs.ov u{background:#B5584E}
+.hrs.hrwarn{color:#8A6A45}.hrs.hrwarn u{background:#D3B48C}.hrs.hrover{color:#B5584E}.hrs.hrover u{background:#B5584E}
 .dn .hrs+.ad,.dw .hd .hrs+.ad{margin-left:2px}.dh .hrs~.mv{margin-left:8px}.wc>.hrs{display:flex;justify-content:flex-end;margin:-2px 0 5px}.wc>.hrs i{width:16px}
 </style>
 </head>
@@ -988,7 +988,7 @@ function hrBuild(){const prices=hrPrices(),subs=new Set(),all=[];
 function hrAuto(it){if(!it)return '自動';const r=hrType(it.text,hrPrices(),new Set());if(parseNote(it.note).hr!==''||!r)return '自動';const v=hrBuild().get(it);return v?'自動 '+(+v.v.toFixed(2)):'自動'}
 function dayHrs(o){if(!HRC){HRC=hrBuild();queueMicrotask(()=>HRC=null)}let s=0;dayItems(o).forEach(it=>{const r=HRC.get(it);if(r)s+=r.v});return s}
 function hrBadge(o){const h=dayHrs(o);if(!h)return '';const n=+h.toFixed(1);
-  return `<span class="hrs ${n>HR_MAX?'ov':n>HR_DAY?'mx':''}"><i><u style="width:${Math.min(h/HR_MAX,1)*100}%"></u></i>${n}</span>`}
+  return `<span class="hrs ${n>HR_MAX?'hrover':n>HR_DAY?'hrwarn':''}"><i><u style="width:${Math.min(h/HR_MAX,1)*100}%"></u></i>${n}</span>`}
 
 function render(){
   learnScan();PERC=null;
@@ -2364,7 +2364,7 @@ window.addEventListener('resize',render);
 setDesk();syncNow();go(cur);bdAuto();
 autoReceipt();
 // 自動更新：回到 App 時檢查網站上有沒有新版，有就重新載入
-const VER=/*VER*/'20261229150233';
+const VER=/*VER*/'20261229150747';
 async function checkVer(){if(VER==='dev')return;try{const t=await (await fetch('./?v='+Date.now(),{cache:'no-store'})).text();const m=t.match(/\/\*VER\*\/'(\w+)'/);let cq=0;try{cq=JSON.parse(localStorage.getItem('caseq')||'[]').length}catch(e){}
   if(m&&m[1]!==VER&&!edit&&!touchedSinceVisible&&!pending&&!qN()&&!cq){let n=0;try{n=+sessionStorage.getItem('upd-'+m[1])||0;sessionStorage.setItem('upd-'+m[1],n+1)}catch(e){}if(n<2)location.replace(location.pathname+'?v='+m[1]+(WINP?'&page='+WINP:'')+location.hash)}}catch(e){}}
 checkVer();
