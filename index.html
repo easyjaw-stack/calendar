@@ -998,8 +998,10 @@ function hrPrice(t,list){const c=hrCode(t),n=hrNorm(t);for(let i=list.length-1;i
 // 回傳 {h:這整件要幾小時, key:同一件同一階段（拆成幾張卡就平均分）}
 function hrType(text,prices,subs){const t=String(text).trim();let m;
   if(/開會|拍攝|請款|提醒|詢問|^問|合約|報價|勞報|記帳|對帳|轉帳|帳單/.test(t))return null;
+  // 預留卡＝先佔一天：一張算一天的量（6 小時），不超過該案型總時數
+  if(/預留/.test(t)){const id=/個案/.test(t)?'mc':/衛教/.test(t)?'ml':/長片/.test(t)?'long':'';return id?{id,h:Math.min(rtH(id,0),HR_DAY)}:null}
   if(/修改/.test(t)){m=t.match(/[*×]\s?(\d+)/);return {h:rtR()*(m?+m[1]:1)}}
-  if(/交片|交檔|回覆|回饋|線上對|上線|輸出|逐字|整理|下載|企劃|驗帶|確認|改點|給字幕|字幕給|打包|預留/.test(t))return null;
+  if(/交片|交檔|回覆|回饋|線上對|上線|輸出|逐字|整理|下載|企劃|驗帶|確認|改點|給字幕|字幕給|打包/.test(t))return null;
   const u=(RT.add||[]).find(a=>a.w&&t.includes(a.w));if(u)return {u,h:+u.h||0,key:'u'+u.id+hrNorm(t)};
   const ac=/acopy|\bAC|AC(?![a-z])/i.test(t),bc=/bcopy|BC(?![a-z])/i.test(t);
   if(/強者/.test(t)){const topic=(t.match(/-\s*([^】]+)】/)||[])[1]||'';
@@ -2424,7 +2426,7 @@ window.addEventListener('resize',render);
 setDesk();syncNow();go(cur);bdAuto();
 autoReceipt();
 // 自動更新：回到 App 時檢查網站上有沒有新版，有就重新載入
-const VER=/*VER*/'20261231173758';
+const VER=/*VER*/'20261231205135';
 async function checkVer(){if(VER==='dev')return;try{const t=await (await fetch('./?v='+Date.now(),{cache:'no-store'})).text();const m=t.match(/\/\*VER\*\/'(\w+)'/);let cq=0;try{cq=JSON.parse(localStorage.getItem('caseq')||'[]').length}catch(e){}
   if(m&&m[1]!==VER&&!edit&&!touchedSinceVisible&&!pending&&!qN()&&!cq){let n=0;try{n=+sessionStorage.getItem('upd-'+m[1])||0;sessionStorage.setItem('upd-'+m[1],n+1)}catch(e){}if(n<2)location.replace(location.pathname+'?v='+m[1]+(WINP?'&page='+WINP:'')+location.hash)}}catch(e){}}
 checkVer();
