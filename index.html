@@ -1989,7 +1989,7 @@ var CS=(()=>{
   function stmt(k){const ppl=people(k);if(!ppl.includes(SP))SP='全部';const all=ROWS.filter(r=>r.src===k&&r.st!=='取消'&&(SP==='全部'||r.client===SP));const ms=months(all).map(x=>x[0]);if(SM!=='all'&&!ms.includes(+SM))SM='all';const pick=SM==='all'?all:all.filter(r=>r.mkey===+SM),tot=pick.reduce((a,b)=>a+b.amt,0);
     const line=r=>`<tr><td>${esc(r.kind)}</td><td title="${esc(r.title)}">${esc(r.title)}</td><td>${fmt(r.amt)}</td><td><span class="st ${/^完成/.test(r.st)?'s-done':'s-check'}" style="cursor:default">${/^完成/.test(r.st)?'已完成':'處理中'}</span></td></tr>`;
     const body=SM==='all'?months(pick).map(([m,g])=>`<tr class="subt"><td colspan="2">${mName(m)}</td><td>${fmt(g.reduce((a,b)=>a+b.amt,0))}</td><td>${g.length} 支</td></tr>`+g.map(line).join('')).join(''):pick.map(line).join('');
-    return `<div class="stmt"><div class="bar"><b>對帳單</b>${ppl.length>1?`<span class="pflt" style="margin:0 6px">${['全部',...ppl].map(x=>`<span class="${SP===x?'on':''}" data-sp="${esc(x)}">${esc(x==='High咖品妤'?'兩人':x)}</span>`).join('')}</span>`:''}<select id="csSm"><option value="all" ${SM==='all'?'selected':''}>全部</option>${ms.map(m=>`<option ${String(m)===String(SM)?'selected':''} value="${m}">${mName(m)}</option>`).join('')}</select><span class="sp"></span><button class="btn2 dk" data-cpimg title="不分月份：處理中＋完成未付款，總結只算完成未付款">複製請款圖片</button><button class="btn2" data-cp>複製成文字</button></div>
+    return `<div class="stmt"><div class="bar"><b>對帳單</b>${ppl.length>1?`<span class="pflt" style="margin:0 6px">${['全部',...ppl].map(x=>`<span class="${SP===x?'on':''}" data-sp="${esc(x)}">${esc(x==='High咖品妤'?'兩人':x)}</span>`).join('')}</span>`:''}<select id="csSm"><option value="all" ${SM==='all'?'selected':''}>全部</option>${ms.map(m=>`<option ${String(m)===String(SM)?'selected':''} value="${m}">${mName(m)}</option>`).join('')}</select><span class="sp"></span><button class="btn2 dk" data-cpimg title="不分月份：已經開始做的＋完成未付款，總結只算完成未付款">複製請款圖片</button><button class="btn2" data-cp>複製成文字</button></div>
       <table class="fixed"><colgroup><col style="width:18%"><col><col style="width:15%"><col style="width:13%"></colgroup><thead><tr><th>影片類型</th><th>檔案名稱</th><th>報價</th><th>狀態</th></tr></thead><tbody>${body}<tr class="tot"><td>${SM==='all'?'全部總計':mName(+SM)+'總結'}</td><td>${pick.length} 支</td><td>${fmt(tot)}</td><td></td></tr></tbody></table></div>`}
   // 對帳單圖片（B 款：App 風格、全部靠左、不放名字）：處理中在上、已完成在下，總結只算已完成；按一下直接複製成圖片
   const KIND_TAG={'Podcast 完整版':['#DCE6EE','#2E4466'],'Podcast 精選':['#E6EEDB','#4F6A45'],'短影音':['#F5E6DC','#8A5A3A'],'業配':['#EBE2F1','#6B5582'],'長片':['#F6DCD9','#791F1F'],'其他':['#F2F1EE','#6B6A66']};
@@ -1998,7 +1998,7 @@ var CS=(()=>{
     const base=ROWS.filter(r=>r.src===k&&r.st!=='取消'&&(SP==='全部'||r.client===SP)),KO=['Podcast 完整版','Podcast 精選','短影音','業配','長片','其他'],ko=r=>{const i=KO.indexOf(r.kind||'其他');return i<0?9:i},enum_=r=>{const m=String(r.title).match(/EP\.?\s?(\d+)|[A-Za-z]{1,5}\s?(\d{1,4})/i);return m?+(m[1]||m[2]):null},
       // 同類型放一起，類型內有集數／編號就照編號，沒有就照日期
       srt=dk=>(a,b)=>{if(ko(a)!==ko(b))return ko(a)-ko(b);const x=enum_(a),y=enum_(b);if(x!=null&&y!=null&&x!==y)return x-y;if((x==null)!==(y==null))return x==null?1:-1;return (dk(a)||0)-(dk(b)||0)},
-      ing=base.filter(r=>!/^完成/.test(r.st)).sort(srt(r=>r.due)),ok=base.filter(r=>r.st==='完成未付款').sort(srt(r=>r.done||r.due)),pick=ing.concat(ok),tot=ok.reduce((a,b)=>a+b.amt,0);
+      /* 還沒開始做的（進度空白、等待交檔）不列 */ing=base.filter(r=>r.st&&!/^完成|^等待交檔$/.test(r.st)).sort(srt(r=>r.due)),ok=base.filter(r=>r.st==='完成未付款').sort(srt(r=>r.done||r.due)),pick=ing.concat(ok),tot=ok.reduce((a,b)=>a+b.amt,0);
     const S=2,F='-apple-system,"PingFang TC","Noto Sans TC",sans-serif',cv=document.createElement('canvas'),x=cv.getContext('2d');
     const font=(sz,w)=>x.font=`${w||400} ${sz}px ${F}`,tw=(t,sz,w)=>{font(sz,w);return x.measureText(t).width};
     // 排版：所有文字用同一條基準線（alphabetic）對齊，不同字級放同一行也會對齊；間距放寬一點
@@ -2424,7 +2424,7 @@ window.addEventListener('resize',render);
 setDesk();syncNow();go(cur);bdAuto();
 autoReceipt();
 // 自動更新：回到 App 時檢查網站上有沒有新版，有就重新載入
-const VER=/*VER*/'20261231104941';
+const VER=/*VER*/'20261231173758';
 async function checkVer(){if(VER==='dev')return;try{const t=await (await fetch('./?v='+Date.now(),{cache:'no-store'})).text();const m=t.match(/\/\*VER\*\/'(\w+)'/);let cq=0;try{cq=JSON.parse(localStorage.getItem('caseq')||'[]').length}catch(e){}
   if(m&&m[1]!==VER&&!edit&&!touchedSinceVisible&&!pending&&!qN()&&!cq){let n=0;try{n=+sessionStorage.getItem('upd-'+m[1])||0;sessionStorage.setItem('upd-'+m[1],n+1)}catch(e){}if(n<2)location.replace(location.pathname+'?v='+m[1]+(WINP?'&page='+WINP:'')+location.hash)}}catch(e){}}
 checkVer();
