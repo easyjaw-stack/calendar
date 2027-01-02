@@ -1000,7 +1000,7 @@ function hrPrice(t,list){const c=hrCode(t),n=hrNorm(t);for(let i=list.length-1;i
 function hrType(text,prices,subs){const t=String(text).trim();let m;
   if(/開會|拍攝|請款|提醒|詢問|^問|合約|報價|勞報|記帳|對帳|轉帳|帳單/.test(t))return null;
   // 預留卡：同名的幾張平均分該案型總時數；單張最多算一天的量（6 小時）
-  if(/預留/.test(t)){const id=/個案/.test(t)?'mc':/衛教/.test(t)?'ml':/長片/.test(t)?'long':'';return id?{id,h:rtH(id,0),key:'R'+hrNorm(t),cap:HR_DAY}:null}
+  if(/預留/.test(t)){const id=/個案/.test(t)?'mc':/衛教/.test(t)?'ml':/長片|長影音/.test(t)?'long':'';return id?{id,h:rtH(id,0),key:'R'+hrNorm(t),cap:HR_DAY}:null}
   if(/修改/.test(t)){m=t.match(/[*×]\s?(\d+)/);return {h:rtR()*(m?+m[1]:1)}}
   if(/交片|交檔|回覆|回饋|線上對|上線|輸出|逐字|整理|下載|企劃|驗帶|確認|改點|給字幕|字幕給|打包/.test(t))return null;
   const u=(RT.add||[]).find(a=>a.w&&t.includes(a.w));if(u)return {u,h:+u.h||0,key:'u'+u.id+hrNorm(t)};
@@ -1023,7 +1023,7 @@ function hrType(text,prices,subs){const t=String(text).trim();let m;
   if(code||/醫師/.test(t)){const p=hrPrice(t,prices);let id='md';
     if(/^GGF/.test(code))id='mc';else if(/^GGYT/.test(code))id=p>=8000?'mc':'ml';else if(p>=8000)id='mc';else if(p>=5000)id='ml';const h=rtH(id,0);
     return {id,h,key:'m'+(code||hrNorm(t))}}
-  if(/長片/.test(t))return {id:'long',h:rtH('long',0),key:'L'+hrNorm(t)};
+  if(/長片|長影音/.test(t))return {id:'long',h:rtH('long',0),key:'L'+hrNorm(t)};
   return null}
 function hrBuild(){const prices=hrPrices(),subs=new Set(),all=[];
   Object.values(M).forEach(mm=>Object.values((mm&&mm.days)||{}).forEach(l=>l.forEach(it=>{if(it.span||it.virtual)return;all.push(it);const t=String(it.text);if(/^Podcast/i.test(t)&&!/精選/.test(t)&&/破口|封面/.test(t)&&!/修改|輸出/.test(t))subs.add(hrEP(t))})));
@@ -1783,7 +1783,7 @@ var CS=(()=>{
   const isoD=s=>{const m=String(s||'').match(/^(\d{4})-(\d{2})-(\d{2})/);return m?new Date(+m[1],+m[2]-1,+m[3]):null};
   const md=d=>d?(d.getMonth()+1)+'/'+d.getDate():'';
   const ym=d=>d?d.getFullYear()*100+d.getMonth()+1:0;
-  const kindOf=t=>/精選/.test(t)?'Podcast 精選':/^Podcast/i.test(t)?'Podcast 完整版':/短影音/.test(t)?'短影音':/業配/.test(t)?'業配':/長片/.test(t)?'長片':'其他';
+  const kindOf=t=>/精選/.test(t)?'Podcast 精選':/^Podcast/i.test(t)?'Podcast 完整版':/短影音/.test(t)?'短影音':/業配/.test(t)?'業配':/長片|長影音/.test(t)?'長片':'其他';
   // ---------- 資料 ----------
   function build(){ROWS=[];if(!D)return;D.tabs.forEach(t=>{const h=t.head,ix=n=>h.indexOf(n);t.rows.forEach(r=>{const g=n=>{const i=ix(n);return i>=0?String(r.d[i]||''):''};
     const intake=isoD(r.iso['日期']);const o={tab:t.name,r:r.r,id:g('ID'),intake,mkey:intake?ym(intake):0,mlabel:g('日期'),src:g('案源'),client:g('客戶'),title:g('專案'),amt:Number(g('報價').replace(/[^\d.]/g,''))||0,st:g('進度').trim(),
@@ -1841,6 +1841,10 @@ var CS=(()=>{
     Object.keys(set).forEach(k=>{const f={'檔案':'file','類型':'kind','專案':'title','客戶':'client','案源':'src','備註':'memo','我的備註':'mynote','檔案':'file','進度':'st','時程':'schText'}[k];if(f)o[f]=set[k];if(k==='報價')o.amt=Number(String(set[k]).replace(/[^\d.]/g,''))||0;if(k==='交期'){o.dueTxt=set[k];const m=String(set[k]).match(/(\d{1,2})\/(\d{1,2})/),b=o.due||o.intake||today0();o.due=m?new Date(b.getFullYear(),+m[1]-1,+m[2]):null}if(k==='上片日')o.upTxt=set[k];if(k==='完成日')o.doneTxt=set[k]});
     if(links)o.links=links;if(set['時程']!=null)o.sch=parseSched(o.schText,o.intake||today0());if(set['收款日']!=null)o.paidTxt=set['收款日'];rerender();
     const pr=write('caseUpdate',{tab:o.tab,id:o.id,set,links},msg,undo);
+    // 改專案／客戶名稱：後台會把月曆上同名的卡片一起改名，這裡把畫面上的也換掉
+    if(set['專案']!=null||set['客戶']!=null)pr.then(r=>{if(!r)return;const R0=r.ren||{};if(r.renN)Object.values(M).forEach(mm=>Object.values((mm&&mm.days)||{}).forEach(l=>l.forEach(it=>{if(R0[it.text]!=null)it.text=R0[it.text]})));
+      if(r.renN)toast(`月曆上 ${r.renN} 張卡片也改名了`,undo);else if(r.renDup)toast('還有另一件同名的案子，月曆卡片沒有跟著改',undo);else if(r.renErr)toast('案子改好了，但月曆卡片沒改成功');
+      if(!o.schText)syncNow(true)}).catch(()=>{});
     if(set['時程']!=null&&String(set['時程']).trim()!==schBefore.trim())pr.then(()=>syncSchCards(o,schBefore,String(set['時程']),old['專案'])).catch(()=>{});
     else if(set['專案']!=null&&old['專案']!==set['專案']&&o.schText)pr.then(()=>syncSchCards(o,o.schText,o.schText,old['專案'])).catch(()=>{});  // 改了專案名稱：時程卡片跟著改名，不會留下舊名字的那一組
     // 改成修改中／等輸出中／封面製作 → 回到待排，存好後馬上更新待排
@@ -2431,7 +2435,7 @@ window.addEventListener('resize',render);
 setDesk();syncNow();go(cur);bdAuto();
 autoReceipt();
 // 自動更新：回到 App 時檢查網站上有沒有新版，有就重新載入
-const VER=/*VER*/'20270102165709';
+const VER=/*VER*/'20270102203348';
 async function checkVer(){if(VER==='dev')return;try{const t=await (await fetch('./?v='+Date.now(),{cache:'no-store'})).text();const m=t.match(/\/\*VER\*\/'(\w+)'/);let cq=0;try{cq=JSON.parse(localStorage.getItem('caseq')||'[]').length}catch(e){}
   if(m&&m[1]!==VER&&!edit&&!touchedSinceVisible&&!pending&&!qN()&&!cq){let n=0;try{n=+sessionStorage.getItem('upd-'+m[1])||0;sessionStorage.setItem('upd-'+m[1],n+1)}catch(e){}if(n<2)location.replace(location.pathname+'?v='+m[1]+(WINP?'&page='+WINP:'')+location.hash)}}catch(e){}}
 checkVer();
